@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">CidraElectric</string>
+    <string name="content_description_favorito">Marcar como favorito</string>
+    <string name="title_lista">Cidra Electric</string>
+    <string name="title_detalle">Detalle del Punto</string>
+    <string name="seccion_conexiones">Conexiones</string>
+    <string name="estado_operativo">Operativo</string>
+    <string name="estado_en_uso">En uso</string>
+    <string name="estado_fuera_servicio">Fuera de servicio</string>
+    <string name="estado_no_operativo">No operativo</string>
+    <string name="estado_desconocido">Estado desconocido</string>
+    <string name="estado_mantenimiento_desconocido">Mantenimiento / Desconocido</string>
+    <string name="sin_conexiones">Sin datos de conexión</string>
+    <string name="conexion_linea">Tipo ID %1$d · %2$s</string>
+    <string name="conexion_sin_potencia">Tipo ID %1$d</string>
+    <string name="punto_no_encontrado">Punto no encontrado</string>
+    <string name="seccion_info_tecnica">Información técnica</string>
+    <string name="ficha_label_potencia">Potencia máxima</string>
+    <string name="ficha_label_conectores">Conectores</string>
+    <string name="ficha_conectores_esquema">Icono según tipo (Type 2, CCS2, CHAdeMO…)</string>
+    <string name="ficha_label_ubicacion">Ubicación</string>
+    <string name="ficha_label_operador">Operador</string>
+    <string name="badge_favorito">⭐ Favorito</string>
+    <string name="boton_como_llegar">Cómo llegar</string>
+    <string name="potencia_no_especificada">Potencia no especificada</string>
+    <string name="tipo_conexion_no_especificado">Tipo de enchufe no especificado</string>
+    <string name="ubicacion_no_disponible">Ubicación no disponible</string>
+    <string name="sin_datos_conexion_resumen">Sin datos de conexión</string>
+    <string name="icono_rayo" translatable="false">⚡</string>
+    <string name="icono_enchufe" translatable="false">🔌</string>
+    <string name="icono_ubicacion" translatable="false">📍</string>
+    <string name="content_description_miniatura">Vista previa del punto de recarga</string>
+    <string name="content_description_foto_cabecera">Fotografía del punto de recarga</string>
+</resources>

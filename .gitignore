@@ -1,0 +1,21 @@
+# De IntelliJ y Android Studio
+.idea/
+*.iml
+.gradle/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.keystore
+*.jks
+
+# Carpeta de compilación (Global)
+**/build/
+
+# Archivos temporales del sistema
+.DS_Store
+Thumbs.db
+
+# Cache de Kotlin y Navegación
+.kotlin/
+.navigation/

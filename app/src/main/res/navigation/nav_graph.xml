@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/listaPuntosFragment">
+
+    <fragment
+        android:id="@+id/listaPuntosFragment"
+        android:name="es.imovil.cidraelectric.ui.view.ListaPuntosFragment"
+        android:label="@string/title_lista">
+        <action
+            android:id="@+id/action_listaPuntosFragment_to_detallePuntoFragment"
+            app:destination="@id/detallePuntoFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/detallePuntoFragment"
+        android:name="es.imovil.cidraelectric.ui.view.DetallePuntoFragment"
+        android:label="@string/title_detalle">
+        <argument
+            android:name="puntoId"
+            app:argType="integer" />
+    </fragment>
+
+</navigation>

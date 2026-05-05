@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="8dp"
+    android:layout_marginVertical="4dp"
+    app:cardElevation="2dp"
+    app:contentPadding="0dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12dp">
+
+        <FrameLayout
+            android:id="@+id/frameMiniaturaContenedor"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_miniatura_operador"
+            android:padding="3dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/imageMiniatura"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/white"
+                android:contentDescription="@string/content_description_miniatura"
+                android:scaleType="centerCrop"
+                tools:src="@drawable/img_charger_placeholder" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/textTitulo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@id/buttonFavorito"
+            app:layout_constraintStart_toEndOf="@id/frameMiniaturaContenedor"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Estación Oviedo Centro" />
+
+        <TextView
+            android:id="@+id/textDireccion"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="4dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            app:layout_constraintEnd_toStartOf="@id/buttonFavorito"
+            app:layout_constraintStart_toEndOf="@id/frameMiniaturaContenedor"
+            app:layout_constraintTop_toBottomOf="@id/textTitulo"
+            tools:text="Calle Principal, Oviedo" />
+
+        <ImageView
+            android:id="@+id/imageBoltLista"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="@string/ficha_label_potencia"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_power_bolt"
+            app:layout_constraintBottom_toBottomOf="@id/rowPotenciaLista"
+            app:layout_constraintStart_toStartOf="@id/textTitulo"
+            app:layout_constraintTop_toTopOf="@id/rowPotenciaLista" />
+
+        <LinearLayout
+            android:id="@+id/rowPotenciaLista"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/buttonFavorito"
+            app:layout_constraintStart_toEndOf="@id/imageBoltLista"
+            app:layout_constraintTop_toBottomOf="@id/textDireccion">
+
+            <TextView
+                android:id="@+id/textPotencia"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                tools:text="⚡ 50.0 kW" />
+
+            <LinearLayout
+                android:id="@+id/stripConectoresIcons"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="end|center_vertical"
+                android:orientation="horizontal" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/buttonFavorito"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/content_description_favorito"
+            android:src="@android:drawable/btn_star"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</com.google.android.material.card.MaterialCardView>
