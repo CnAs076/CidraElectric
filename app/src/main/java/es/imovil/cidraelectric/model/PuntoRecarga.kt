@@ -31,14 +31,21 @@ data class AddressInfo(
     @Json(name = "Title") val title: String?,
     @Json(name = "AddressLine1") val addressLine1: String?,
     @Json(name = "Town") val town: String?,
+    @Json(name = "Postcode") val postcode: String? = null,
+    @Json(name = "StateOrProvince") val stateOrProvince: String? = null,
     @Json(name = "Latitude") val latitude: Double,
     @Json(name = "Longitude") val longitude: Double,
 )
 
 data class Connection(
     @Json(name = "ConnectionTypeID") val connectionTypeId: Int?,
+    @Json(name = "ConnectionType") val connectionType: ConnectionType? = null,
     @Json(name = "LevelID") val levelId: Int?,
     @Json(name = "PowerKW") val powerKw: Double?,
+)
+
+data class ConnectionType(
+    @Json(name = "Title") val title: String? = null,
 )
 
 data class StatusType(

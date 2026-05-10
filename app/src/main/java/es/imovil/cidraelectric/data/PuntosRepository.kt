@@ -26,10 +26,46 @@ class PuntosRepository(
                 bbox = boundingBox,
                 maxResults = 1000,
             )
+            val puntosFiltradosAsturias = puntos.filter { punto ->
+                val info = punto.addressInfo
+                val postcodeLimpio = info?.postcode
+                    ?.toString()
+                    ?.replace(" ", "")
+                    ?.trim()
+                    .orEmpty()
+                val town = info?.town?.trim().orEmpty()
+                val provincia = info?.stateOrProvince?.trim().orEmpty()
+
+                // PASO 1: Exclusiones críticas
+                if (
+                    punto.id in blacklistedIds ||
+                    postcodeLimpio == "24680" ||
+                    town.contains("Villamanin", ignoreCase = true) ||
+                    town.contains("Villamanín", ignoreCase = true)
+                ) return@filter false
+
+                // PASO 2: Exclusiones geográficas
+                if (
+                    provincia.contains("Leon", ignoreCase = true) ||
+                    provincia.contains("Cantabria", ignoreCase = true)
+                ) return@filter false
+
+                // PASO 3: Inclusión explícita de zona fronteriza
+                if (
+                    town.contains("Vegadeo", ignoreCase = true) ||
+                    town.contains("Castropol", ignoreCase = true)
+                ) return@filter true
+
+                // PASO 4: Regla general
+                val postcodeEmpieza33 = postcodeLimpio.startsWith("33")
+                val esAsturiasPorProvincia = provincia.contains("astur", ignoreCase = true)
+                postcodeEmpieza33 || esAsturiasPorProvincia
+            }
             val idsFavoritos = puntosDao.getFavoriteIds().toSet()
-            val entidades = puntos.mapNotNull { it.toEntityOrNull(idsFavoritos.contains(it.id)) }
+            val entidades =
+                puntosFiltradosAsturias.mapNotNull { it.toEntityOrNull(idsFavoritos.contains(it.id)) }
             puntosDao.replaceAll(entidades)
-            val conFlags = puntos.map { p ->
+            val conFlags = puntosFiltradosAsturias.map { p ->
                 val urls = p.urlsDesdePrimerMediaItem()
                 p.copy(
                     isFavorite = idsFavoritos.contains(p.id),
@@ -76,6 +112,7 @@ class PuntosRepository(
     }
 
     private data class MediaUrls(val thumbnail: String?, val full: String?)
+    private val blacklistedIds = emptySet<Int>()
 
     private fun PuntoRecarga.urlsDesdePrimerMediaItem(): MediaUrls {
         val item = mediaItems?.firstOrNull() ?: return MediaUrls(null, null)

@@ -3,6 +3,7 @@
     <string name="content_description_favorito">Marcar como favorito</string>
     <string name="title_lista">Cidra Electric</string>
     <string name="title_detalle">Detalle del Punto</string>
+    <string name="title_mapa">Mapa de recarga</string>
     <string name="seccion_conexiones">Conexiones</string>
     <string name="estado_operativo">Operativo</string>
     <string name="estado_en_uso">En uso</string>
@@ -21,7 +22,7 @@
     <string name="ficha_label_ubicacion">Ubicación</string>
     <string name="ficha_label_operador">Operador</string>
     <string name="badge_favorito">⭐ Favorito</string>
-    <string name="boton_como_llegar">Cómo llegar</string>
+    <string name="boton_mostrar_ubicacion">Mostrar ubicación</string>
     <string name="potencia_no_especificada">Potencia no especificada</string>
     <string name="tipo_conexion_no_especificado">Tipo de enchufe no especificado</string>
     <string name="ubicacion_no_disponible">Ubicación no disponible</string>
@@ -31,4 +32,17 @@
     <string name="icono_ubicacion" translatable="false">📍</string>
     <string name="content_description_miniatura">Vista previa del punto de recarga</string>
     <string name="content_description_foto_cabecera">Fotografía del punto de recarga</string>
+    <string name="content_description_ir_mapa">Abrir mapa de puntos de recarga</string>
+    <string name="mapa_permiso_denegado">Activa el permiso de ubicación para mostrar tu posición en el mapa.</string>
+    <string name="mapa_cargando">Cargando mapa y puntos de recarga…</string>
+    <string name="mapa_error_sin_datos">No hay puntos disponibles para dibujar en el mapa.</string>
+    <string name="mapa_tu_ubicacion">Tu ubicación</string>
+    <string name="mapa_busqueda_hint">Buscar por pueblo, dirección o título</string>
+    <string name="menu_buscar">Buscar</string>
+    <string name="creditos_conectores_titulo">Iconos de conectores</string>
+    <string name="creditos_conectores_detalle">Iconos Type 2, CCS Combo 2 y CHAdeMO adaptados de binary-butterfly/charging-station-connector-icons (Iseris Design + binary butterfly GmbH para Stadtnavi), licencia CC0 1.0 Universal.</string>
+    <string name="mapa_chip_cerca_mi">Cerca de mí</string>
+    <string name="mapa_chip_carga_rapida">Carga rápida</string>
+    <string name="mapa_chip_type2">Type 2</string>
+    <string name="mapa_chip_ccs">CCS</string>
 </resources>

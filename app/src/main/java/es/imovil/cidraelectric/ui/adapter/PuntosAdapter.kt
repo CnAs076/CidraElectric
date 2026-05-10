@@ -45,17 +45,17 @@ class PuntosAdapter(
 
         fun bind(punto: PuntoRecarga) {
             val ctx = binding.root.context
-            val thumb = punto.thumbnailUrl?.takeIf { it.isNotBlank() }
+            // Prioridad: foto del sitio (thumbnail en lista) -> logo operador.
+            val urlFotoSitio = punto.thumbnailUrl?.takeIf { it.isNotBlank() }
             val logoRes = PuntosAdapter.getOperatorLogo(punto.operatorInfo?.title)
-            if (thumb != null) {
-                binding.imageMiniatura.load(thumb) {
-                    placeholder(logoRes)
-                    error(logoRes)
-                    fallback(logoRes)
-                    crossfade(true)
-                }
-            } else {
-                binding.imageMiniatura.setImageResource(logoRes)
+            // Reset inmediato para evitar ghosting por reciclaje.
+            binding.imageMiniatura.setImageResource(R.drawable.img_photo_loading_placeholder)
+            binding.imageMiniatura.load(urlFotoSitio) {
+                // Placeholder neutro mientras llega red; logo como fallback/error.
+                placeholder(R.drawable.img_photo_loading_placeholder)
+                error(logoRes)
+                fallback(logoRes)
+                crossfade(true)
             }
 
             val info = punto.addressInfo

@@ -11,8 +11,10 @@ import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import coil.load
 import com.google.android.material.color.MaterialColors
 import es.imovil.cidraelectric.CidraElectricApp
@@ -52,7 +54,12 @@ class DetallePuntoFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.buttonComoLlegar.setOnClickListener { /* Reservado: abrir mapas / intent geo */ }
+        binding.buttonMostrarUbicacion.setOnClickListener {
+            findNavController().navigate(
+                R.id.action_detallePuntoFragment_to_mapaPuntosFragment,
+                bundleOf(MapaPuntosFragment.ARG_FOCUS_PUNTO_ID to puntoId),
+            )
+        }
 
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
             if (state is AppUIState.Success) {
@@ -77,14 +84,14 @@ class DetallePuntoFragment : Fragment() {
         binding.ivPuntoDetalleFull.isVisible = false
         binding.cardCabecera.isVisible = false
         binding.cardTecnica.isVisible = false
-        binding.buttonComoLlegar.isVisible = false
+        binding.buttonMostrarUbicacion.isVisible = false
     }
 
     private fun mostrarContenidoPrincipal() {
         binding.textMensajeEstado.isVisible = false
         binding.cardCabecera.isVisible = true
         binding.cardTecnica.isVisible = true
-        binding.buttonComoLlegar.isVisible = true
+        binding.buttonMostrarUbicacion.isVisible = true
     }
 
     private fun mostrarPunto(punto: PuntoRecarga) {
@@ -92,28 +99,28 @@ class DetallePuntoFragment : Fragment() {
         val ctx = requireContext()
         val info = punto.addressInfo
 
-        val full = punto.fullImageUrl?.takeIf { it.isNotBlank() }
+        // Prioridad: foto del sitio en alta -> logo operador.
+        val urlFotoSitio = punto.fullImageUrl?.takeIf { it.isNotBlank() }
         val logoRes = getOperatorLogo(punto.operatorInfo?.title)
 
         binding.ivPuntoDetalleFull.setPadding(0, 0, 0, 0)
-        binding.ivPuntoDetalleFull.setImageDrawable(null)
-        when {
-            full != null -> {
-                binding.ivPuntoDetalleFull.isVisible = true
-                binding.ivPuntoDetalleFull.scaleType = ImageView.ScaleType.CENTER_CROP
-                binding.ivPuntoDetalleFull.load(full) {
-                    placeholder(logoRes)
-                    error(logoRes)
-                    crossfade(300)
-                }
-            }
-            else -> {
-                binding.ivPuntoDetalleFull.isVisible = true
-                binding.ivPuntoDetalleFull.scaleType = ImageView.ScaleType.FIT_CENTER
-                val pad = (36 * resources.displayMetrics.density).toInt()
-                binding.ivPuntoDetalleFull.setPadding(pad, pad, pad, pad)
-                binding.ivPuntoDetalleFull.setImageResource(logoRes)
-            }
+        binding.ivPuntoDetalleFull.isVisible = true
+        binding.ivPuntoDetalleFull.scaleType = if (urlFotoSitio != null) {
+            ImageView.ScaleType.CENTER_CROP
+        } else {
+            ImageView.ScaleType.FIT_CENTER
+        }
+        if (urlFotoSitio == null) {
+            val pad = (36 * resources.displayMetrics.density).toInt()
+            binding.ivPuntoDetalleFull.setPadding(pad, pad, pad, pad)
+        }
+        // Reset inmediato + carga única con fallback al logo operador.
+        binding.ivPuntoDetalleFull.setImageResource(R.drawable.img_photo_loading_placeholder)
+        binding.ivPuntoDetalleFull.load(urlFotoSitio) {
+            placeholder(R.drawable.img_photo_loading_placeholder)
+            error(logoRes)
+            fallback(logoRes)
+            crossfade(300)
         }
 
         binding.textTitulo.text = info?.title?.takeIf { it.isNotBlank() }

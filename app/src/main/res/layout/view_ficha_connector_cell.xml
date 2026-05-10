@@ -13,7 +13,7 @@
         android:layout_height="44dp"
         android:contentDescription="@null"
         android:scaleType="fitCenter"
-        tools:src="@drawable/ic_connector_type2" />
+        tools:src="@drawable/connector_type2" />
 
     <TextView
         android:id="@+id/cellConnectorCaption"

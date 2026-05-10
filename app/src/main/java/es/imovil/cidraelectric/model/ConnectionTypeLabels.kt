@@ -7,14 +7,27 @@ package es.imovil.cidraelectric.model
 object ConnectionTypeLabels {
 
     private val porId: Map<Int, String> = mapOf(
-        1 to "General / Tipo 1 genérico",
+        0 to "Desconocido",
+        1 to "Type 1 (J1772)",
         2 to "CHAdeMO",
+        3 to "BS1363 (UK Tipo G)",
+        4 to "Blue Commando (CEE 16A)",
+        13 to "Europlug (CEE 7/16)",
+        16 to "CEE 3 pines (industrial)",
+        17 to "CEE 5 pines (industrial)",
         25 to "Type 2 (Mennekes, enchufe)",
-        27 to "Europlug (Schuko)",
-        32 to "Type 2 (cable integrado)",
-        33 to "CCS (Combo 2 / Type 2)",
-        36 to "CCS (Combo 1 / Type 1)",
-        1036 to "Type 2 (enchufe Schuko)",
+        26 to "SCAME Type 3C",
+        27 to "Tesla Supercharger",
+        28 to "Schuko (CEE 7/4, Tipo F)",
+        30 to "Tesla (Model S/X)",
+        32 to "CCS Combo 1 (Type 1)",
+        33 to "CCS Combo 2 (Type 2)",
+        34 to "IEC 60309 3 pines",
+        35 to "IEC 60309 5 pines",
+        36 to "SCAME Type 3A (baja potencia)",
+        1036 to "Type 2 (cable integrado)",
+        1037 to "Tipo J (Suiza, T13)",
+        1041 to "Trifásico 5 pines (AS/NZ 3123)",
     )
 
     fun etiqueta(connectionTypeId: Int?): String? {

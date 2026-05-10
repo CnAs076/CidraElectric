@@ -9,7 +9,23 @@
         android:name="es.imovil.cidraelectric.ui.view.ListaPuntosFragment"
         android:label="@string/title_lista">
         <action
+            android:id="@+id/action_listaPuntosFragment_to_mapaPuntosFragment"
+            app:destination="@id/mapaPuntosFragment" />
+        <action
             android:id="@+id/action_listaPuntosFragment_to_detallePuntoFragment"
+            app:destination="@id/detallePuntoFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/mapaPuntosFragment"
+        android:name="es.imovil.cidraelectric.ui.view.MapaPuntosFragment"
+        android:label="@string/title_mapa">
+        <argument
+            android:name="focusPuntoId"
+            android:defaultValue="-1"
+            app:argType="integer" />
+        <action
+            android:id="@+id/action_mapaPuntosFragment_to_detallePuntoFragment"
             app:destination="@id/detallePuntoFragment" />
     </fragment>
 
@@ -20,6 +36,11 @@
         <argument
             android:name="puntoId"
             app:argType="integer" />
+        <action
+            android:id="@+id/action_detallePuntoFragment_to_mapaPuntosFragment"
+            app:destination="@id/mapaPuntosFragment"
+            app:popUpTo="@id/detallePuntoFragment"
+            app:popUpToInclusive="true" />
     </fragment>
 
 </navigation>

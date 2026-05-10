@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Schuko / Europlug (CEE 7/4, IEC tipo F).
+    Cuerpo redondo, dos pines de fase y dos lengüetas de tierra arriba y abajo.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <path
+        android:fillColor="#000000"
+        android:pathData="M50,8 a42,42 0 1,0 0.01,0 Z" />
+
+    <path
+        android:fillColor="#000000"
+        android:pathData="M50,15 a35,35 0 1,0 0.01,0 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,50 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,50 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,17 L60,17 L60,22 L40,22 Z" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,78 L60,78 L60,83 L40,83 Z" />
+
+</vector>

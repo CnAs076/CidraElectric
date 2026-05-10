@@ -10,12 +10,29 @@ import es.imovil.cidraelectric.R
  */
 object ChargingUi {
 
+    /**
+     * Devuelve el icono del conector según el ID de OpenChargeMap.
+     * IDs verificados contra openchargemap/ocm-data/reference.json.
+     * Distingue entre socket only (sin cable, ID 25) y tethered (con cable, ID 1036).
+     * CCS y CHAdeMO son siempre tethered por norma (DC con refrigeración líquida).
+     */
     @DrawableRes
     fun getConnectorIcon(connectionTypeId: Int): Int = when (connectionTypeId) {
-        25 -> R.drawable.ic_connector_type2
-        33 -> R.drawable.ic_connector_ccs2
-        2 -> R.drawable.ic_connector_chademo
+        25 -> R.drawable.connector_type2
+        1036 -> R.drawable.connector_type2_tethered
+        32, 33 -> R.drawable.connector_ccs2
+        2 -> R.drawable.connector_chademo
+        13, 28 -> R.drawable.connector_schuko
         else -> R.drawable.ic_ev_station
+    }
+
+    /**
+     * Indica si el conector lleva cable fijo en el poste (no necesitas el tuyo).
+     * Útil para mostrar un badge "Cable incluido" en la UI.
+     */
+    fun esTethered(connectionTypeId: Int?): Boolean = when (connectionTypeId) {
+        2, 27, 30, 32, 33, 1036 -> true
+        else -> false
     }
 
     @DrawableRes

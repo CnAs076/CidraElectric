@@ -5,13 +5,14 @@ import es.imovil.cidraelectric.R
 
 /**
  * Logotipos locales por nombre de operador (OpenChargeMap [OperatorInfo.Title]).
- * Sustituye los XML en [res/drawable] por PNG reales cuando los tengas (mismo nombre de recurso).
+ * El cribado es por substring en minúsculas para tolerar variantes ("Endesa", "Endesa X",
+ * "Iberdrola Recarga Pública", etc.). Si el nombre no encaja, se cae al placeholder genérico.
  */
 object OperatorLogos {
 
     @DrawableRes
     fun getOperatorLogo(operatorName: String?): Int {
-        if (operatorName.isNullOrBlank()) return R.drawable.img_charger_placeholder
+        if (operatorName.isNullOrBlank()) return R.drawable.logo_generico
         return when {
             operatorName.contains("iberdrola", ignoreCase = true) -> R.drawable.logo_iberdrola
             operatorName.contains("tesla", ignoreCase = true) -> R.drawable.logo_tesla
@@ -25,7 +26,30 @@ object OperatorLogos {
             operatorName.contains("endesa", ignoreCase = true) -> R.drawable.logo_endesa
             operatorName.contains("mercadona", ignoreCase = true) -> R.drawable.logo_mercadona
             operatorName.contains("ionity", ignoreCase = true) -> R.drawable.logo_ionity
-            else -> R.drawable.img_charger_placeholder
+            operatorName.contains("powerdot", ignoreCase = true) ||
+                operatorName.contains("power dot", ignoreCase = true) ||
+                operatorName.contains("power-dot", ignoreCase = true) -> R.drawable.logo_powerdot
+            operatorName.contains("galp", ignoreCase = true) -> R.drawable.logo_galp
+            operatorName.contains("shell", ignoreCase = true) ||
+                operatorName.contains("newmotion", ignoreCase = true) -> R.drawable.logo_shell
+            operatorName.contains("bp pulse", ignoreCase = true) ||
+                operatorName.contains("bp recargas", ignoreCase = true) ||
+                operatorName.contains("bp chargemaster", ignoreCase = true) ||
+                operatorName.contains("aral", ignoreCase = true) -> R.drawable.logo_bp_pulse
+            operatorName.contains("fastned", ignoreCase = true) -> R.drawable.logo_fastned
+            operatorName.contains("e.on", ignoreCase = true) ||
+                operatorName.contains("e-on", ignoreCase = true) ||
+                operatorName.contains("eon drive", ignoreCase = true) -> R.drawable.logo_eon
+            operatorName.contains("allego", ignoreCase = true) -> R.drawable.logo_allego
+            operatorName.contains("atlante", ignoreCase = true) -> R.drawable.logo_atlante
+            operatorName.contains("chargepoint", ignoreCase = true) ||
+                operatorName.contains("charge point", ignoreCase = true) -> R.drawable.logo_chargepoint
+            operatorName.contains("moeve", ignoreCase = true) ||
+                operatorName.contains("cepsa", ignoreCase = true) -> R.drawable.logo_moeve
+            operatorName.contains("naturgy", ignoreCase = true) -> R.drawable.logo_naturgy
+            operatorName.contains("holaluz", ignoreCase = true) ||
+                operatorName.contains("hola luz", ignoreCase = true) -> R.drawable.logo_holaluz
+            else -> R.drawable.logo_generico
         }
     }
 }
