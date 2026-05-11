@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dimensiones para tablets (ancho mínimo >= 600dp). Aplica al Nexus 7 tanto
+  en vertical (sw600dp ~= 600) como en horizontal (sw600dp ~= 960).
+
+  Justificación didáctica: el sistema de cualificadores de Android selecciona
+  automáticamente este recurso sobre `values/dimens.xml` cuando el dispositivo
+  cumple el qualifier `sw600dp`, sin que el código Kotlin ni los layouts del
+  directorio `layout/` lo perciban. Es el patrón canónico de adaptación a
+  pantalla.
+-->
+<resources>
+    <!-- Detalle: el hero respira más en una pantalla grande. -->
+    <dimen name="detalle_hero_height">340dp</dimen>
+
+    <!-- Lista: miniatura más grande y tarjetas con padding generoso para
+         que en tablet no quede una tira fina con mucho aire alrededor. -->
+    <dimen name="lista_miniatura_size">80dp</dimen>
+    <dimen name="lista_card_padding">20dp</dimen>
+    <dimen name="lista_card_margin_horizontal">16dp</dimen>
+    <dimen name="lista_card_margin_vertical">6dp</dimen>
+    <dimen name="lista_text_start_margin">16dp</dimen>
+</resources>

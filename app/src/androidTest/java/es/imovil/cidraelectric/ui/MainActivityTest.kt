@@ -81,4 +81,34 @@ class MainActivityTest {
             clickOn(android.R.string.cancel)
         }
     }
+
+    @Test
+    fun el_menu_de_la_toolbar_expone_la_accion_tema_y_abre_dialogo_con_tres_opciones() {
+        clickMenu(R.id.action_tema)
+        sleep(300)
+        try {
+            // El título "Elige el tema" (o "Choose theme" en inglés).
+            assertDisplayed(R.string.tema_dialog_titulo)
+            // Y las tres opciones canónicas: sistema, claro, oscuro.
+            assertDisplayed(R.string.tema_opcion_sistema)
+            assertDisplayed(R.string.tema_opcion_claro)
+            assertDisplayed(R.string.tema_opcion_oscuro)
+        } finally {
+            clickOn(android.R.string.cancel)
+        }
+    }
+
+    @Test
+    fun el_menu_de_la_toolbar_expone_la_accion_acerca_de_y_navega_al_fragment() {
+        clickMenu(R.id.action_acerca_de)
+        sleep(400)
+        // En "Acerca de" se ven las cards de autor, datos, librerías y
+        // licencia, además del nombre y la versión de la app.
+        assertDisplayed(R.id.textAppNombre)
+        assertDisplayed(R.id.textAppVersion)
+        assertDisplayed(R.id.cardAutor)
+        assertDisplayed(R.id.cardDatos)
+        assertDisplayed(R.id.cardLibrerias)
+        assertDisplayed(R.id.cardLicencia)
+    }
 }

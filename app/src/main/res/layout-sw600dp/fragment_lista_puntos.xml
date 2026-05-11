@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Layout maestro/detalle para tablets (sw600dp). Sustituye al layout original
+  que pinta solo la lista.
+
+  Estructura:
+    SlidingPaneLayout (raíz)
+      ├── Panel izquierdo: lista (chips + RecyclerView + FAB).
+      └── Panel derecho:   contenedor del detalle.
+
+  Comportamiento del SlidingPaneLayout según el ancho disponible:
+    - Si suma(ancho_lista + ancho_detalle) <= ancho de la pantalla → muestra
+      ambos paneles a la vez (modo "two-pane"). Es lo que ocurre en Nexus 7
+      horizontal (~960dp) y en cualquier tablet apaisada.
+    - Si no caben → solo muestra el panel izquierdo y al pulsar un punto
+      "desliza" el panel derecho encima (modo "single-pane"). Pasa en Nexus 7
+      vertical (~600dp), donde funcionalmente se siente como navegación
+      clásica.
+
+  Todos los IDs internos del panel izquierdo coinciden con los del
+  `layout/fragment_lista_puntos.xml` para que el ViewBinding generado por
+  Android sea compatible y `ListaPuntosFragment` no necesite ramas distintas.
+-->
+<androidx.slidingpanelayout.widget.SlidingPaneLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- ============================================================ -->
+    <!-- PANEL IZQUIERDO: lista de puntos.                            -->
+    <!-- ============================================================ -->
+    <!-- `layout_width` fijo (no match_parent) porque el SlidingPaneLayout
+         lo necesita para decidir si caben ambos paneles. 320dp es el ancho
+         mínimo recomendado por Material para un "list pane". -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="320dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <HorizontalScrollView
+            android:id="@+id/scrollFiltrosLista"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:layout_marginTop="8dp"
+            android:fillViewport="true"
+            android:scrollbars="none"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipsFiltrosLista"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipListaCiudad"
+                    style="@style/Widget.MaterialComponents.Chip.Action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mapa_chip_ciudad"
+                    app:chipIcon="@drawable/ic_ubicacion_mapa"
+                    app:chipIconVisible="true" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipListaCercaMi"
+                    style="@style/Widget.MaterialComponents.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mapa_chip_cerca_mi" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipListaConectores"
+                    style="@style/Widget.MaterialComponents.Chip.Action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chip_conectores_neutro"
+                    app:chipIcon="@drawable/ic_conectores_plug"
+                    app:chipIconVisible="true" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipListaFiltros"
+                    style="@style/Widget.MaterialComponents.Chip.Action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chip_filtros_neutro"
+                    app:chipIcon="@drawable/ic_filtros_tune"
+                    app:chipIconVisible="true" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefresh"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/scrollFiltrosLista">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerPuntos"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingVertical="8dp"
+                tools:listitem="@layout/item_punto_recarga" />
+
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <!--
+          En tablet ocultamos el FAB porque la columna de la lista (320dp) es
+          demasiado estrecha y el botón se solapaba sobre la última tarjeta.
+          El acceso al mapa está disponible desde el icono "Mapa" de la
+          toolbar (`MainActivity.onCreateOptionsMenu`). Lo dejamos en el árbol
+          de vistas con `visibility="gone"` para mantener el mismo id que el
+          layout móvil y no romper ViewBinding.
+        -->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabMapa"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:contentDescription="@string/content_description_ir_mapa"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:srcCompat="@drawable/ic_ubicacion_mapa" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- ============================================================ -->
+    <!-- PANEL DERECHO: contenedor del detalle.                       -->
+    <!-- ============================================================ -->
+    <!-- `layout_weight="1"` hace que cuando los dos paneles caben, el detalle
+         se quede con todo el espacio sobrante (en Nexus 7 horizontal,
+         ~960 - 320 = 640dp). El placeholder se carga al inicio desde el
+         propio fragment. -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/detalleContainer"
+        android:name="es.imovil.cidraelectric.ui.view.DetallePlaceholderFragment"
+        android:layout_width="320dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        tools:layout="@layout/fragment_detalle_placeholder" />
+
+</androidx.slidingpanelayout.widget.SlidingPaneLayout>

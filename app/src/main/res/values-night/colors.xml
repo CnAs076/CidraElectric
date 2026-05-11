@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Overrides de la paleta propia para modo oscuro.
+
+  Material 3 ya nos da counterparts oscuras automáticas para `colorPrimary`,
+  `colorSurface`, `colorOnSurface`, etc. cuando heredamos de `Material3.DayNight`.
+  Lo que el sistema NO puede invertir solo son nuestros colores personalizados
+  (chips de estado, badge de favorito, tinte de cabecera, etc.), porque los
+  definimos como hex fijos pensando en un fondo claro.
+
+  Aquí los redefinimos para que los mismos `R.color.*` que usa el código se
+  resuelvan automáticamente a una versión oscura cuando el sistema activa el
+  modo noche, sin tocar ni una línea de Kotlin ni los layouts.
+
+  Regla de diseño usada:
+  - Pasteles claros con texto oscuro → tonos saturados oscuros con texto claro.
+  - Tinte amarillo de cabecera favorito → ámbar profundo, mucho menos lechoso.
+  - `cabecera_logo_oscuro` (fondo del cabecera para logos blancos) se mantiene
+    oscuro: en dark mode tampoco queremos que un logo blanco se vea en blanco
+    sobre blanco, lo dejamos en negro muy suave.
+-->
+<resources>
+    <color name="chip_estado_operativo">#1B5E20</color>
+    <color name="chip_estado_no_operativo">#7F1D1D</color>
+    <color name="chip_estado_desconocido">#424242</color>
+
+    <color name="badge_favorito_bg">#3A2D5C</color>
+    <color name="badge_favorito_text">#D0BCFF</color>
+
+    <color name="cabecera_favorito_stroke">#FFB74D</color>
+    <color name="cabecera_favorito_bg_tint">#3D2E00</color>
+
+    <color name="cabecera_logo_oscuro">#0F0F12</color>
+</resources>

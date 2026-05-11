@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Placeholder del panel derecho (tablet) cuando no hay punto seleccionado.
+  El icono va dentro de un círculo con color de acento suave y se pinta con
+  `app:srcCompat` + `app:tint` para que el vector escale bien y respete el
+  tema Material (no usar `ic_ev_station` a tamaño enorme: su path negro
+  fijo se veía mal en algunas GPUs / densidades).
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="32dp">
+
+    <FrameLayout
+        android:id="@+id/framePlaceholderIcono"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:background="@drawable/bg_placeholder_detail_empty"
+        android:contentDescription="@string/detalle_panel_placeholder_titulo"
+        app:layout_constraintBottom_toTopOf="@id/textPlaceholderTitulo"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_placeholder_lista_detalle"
+            app:tint="?attr/colorPrimary" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/textPlaceholderTitulo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:text="@string/detalle_panel_placeholder_titulo"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        app:layout_constraintBottom_toTopOf="@id/textPlaceholderDescripcion"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/framePlaceholderIcono" />
+
+    <TextView
+        android:id="@+id/textPlaceholderDescripcion"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="@string/detalle_panel_placeholder_descripcion"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?android:attr/textColorSecondary"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textPlaceholderTitulo" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

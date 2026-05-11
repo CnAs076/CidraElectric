@@ -1,7 +1,29 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!--
+      Tema oscuro de la app.
+
+      Heredamos del baseline `Theme.Material3.DayNight.NoActionBar`, igual que
+      en `values/themes.xml`. Material 3 ya nos da una paleta dinámica oscura
+      válida (surface, surfaceVariant, onSurface, primary, primaryContainer...),
+      así que la mayoría de la UI funciona "sola" gracias a esa herencia.
+
+      Lo que añadimos aquí son los ajustes específicos que no podemos resolver
+      solo con colores XML:
+      - `colorSurface` → fijamos un negro neutro un pelín más cálido que el
+        baseline, porque las fotos de los puntos (carrocerías, mapas) cantan
+        menos sobre un gris muy frío.
+      - `android:windowLightStatusBar` → false: en modo oscuro la status bar
+        ya es oscura, queremos iconos claros encima.
+      - `colorPrimary` se hereda del baseline (lila Material You), que en
+        oscuro pasa a un lavanda más claro, lo cual es exactamente lo que
+        queremos para el FAB y el icono "Mapa" de la toolbar.
+
+      No tocamos los colores de chips/badge aquí porque ya se reemplazan
+      automáticamente vía `values-night/colors.xml`.
+    -->
     <style name="Base.Theme.CidraElectric" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorSurface">#121214</item>
+        <item name="colorSurfaceVariant">#1E1E22</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
     </style>
 </resources>

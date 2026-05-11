@@ -11,6 +11,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
@@ -19,12 +20,21 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import es.imovil.cidraelectric.ui.viewmodel.PuntosViewModel
 import es.imovil.cidraelectric.ui.viewmodel.PuntosViewModelFactory
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var puntosViewModel: PuntosViewModel
     private var searchMenuItem: MenuItem? = null
+    private var mapaMenuItem: MenuItem? = null
     private var ocultarBuscador = false
+    /**
+     * `true` cuando el dispositivo cumple el qualifier `sw600dp` (tablet).
+     * Lo cacheamos aquí porque tanto el listener de destino como el inflado
+     * del menú lo consultan, y queremos un único punto de verdad.
+     */
+    private val esTablet by lazy { resources.getBoolean(R.bool.is_tablet) }
+    private var destinoActualId: Int = 0
 
     /**
      * Activo mientras [destinoListener] colapsa o expande el SearchView de forma programática.
@@ -68,11 +78,22 @@ class MainActivity : AppCompatActivity() {
      * para que la búsqueda persista atravesando el detalle.
      */
     private val destinoListener = NavController.OnDestinationChangedListener { _, destination, _ ->
+        destinoActualId = destination.id
         val esDetalle = destination.id == R.id.detallePuntoFragment
-        ocultarBuscador = esDetalle
+        val esAcercaDe = destination.id == R.id.acercaDeFragment
+        // El buscador solo tiene sentido en lista y mapa, no en el detalle de
+        // un punto concreto ni en la pantalla "Acerca de".
+        ocultarBuscador = esDetalle || esAcercaDe
+
+        // En tablet ponemos "Mapa" como icono de la toolbar (solo cuando
+        // estamos en la lista). En móvil el acceso al mapa sigue siendo el
+        // FAB del fragment de lista, así que la acción del menú permanece
+        // invisible.
+        mapaMenuItem?.isVisible = esTablet && destination.id == R.id.listaPuntosFragment
+
         val item = searchMenuItem ?: return@OnDestinationChangedListener
 
-        if (esDetalle) {
+        if (ocultarBuscador) {
             if (item.isActionViewExpanded) {
                 colapsoProgramatico = true
                 item.collapseActionView()
@@ -96,6 +117,14 @@ class MainActivity : AppCompatActivity() {
         val searchItem = menu.findItem(R.id.action_search)
         searchMenuItem = searchItem
         searchItem.isVisible = !ocultarBuscador
+
+        // La acción "Mapa" solo tiene sentido en tablet y solo desde la lista.
+        // El destino puede cambiar antes/después de inflar el menú, así que
+        // recalculamos visibilidad aquí (cuando se infla por primera vez) y
+        // también en el listener de destino.
+        mapaMenuItem = menu.findItem(R.id.action_mapa).also { item ->
+            item.isVisible = esTablet && destinoActualId == R.id.listaPuntosFragment
+        }
         val view = searchItem.actionView as SearchView
         view.queryHint = getString(R.string.mapa_busqueda_hint)
         view.maxWidth = Int.MAX_VALUE
@@ -151,7 +180,88 @@ class MainActivity : AppCompatActivity() {
                 mostrarDialogoIdioma()
                 true
             }
+            R.id.action_tema -> {
+                mostrarDialogoTema()
+                true
+            }
+            R.id.action_acerca_de -> {
+                navegarAAcercaDe()
+                true
+            }
+            R.id.action_mapa -> {
+                navegarAlMapa()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    /**
+     * Diálogo de selección única con las tres opciones canónicas de tema
+     * (sistema / claro / oscuro). Persistimos la elección en DataStore para
+     * que sobreviva a process death y aplicamos `setDefaultNightMode`, que
+     * recrea automáticamente la Activity actual para repintarla.
+     *
+     * No usamos AppCompat-autoStore para el tema porque, a diferencia del
+     * idioma, AppCompat no persiste el night mode entre procesos: lo hacemos
+     * nosotros con `PreferenciasUsuario` y lo reaplicamos en
+     * `CidraElectricApp.onCreate`.
+     */
+    private fun mostrarDialogoTema() {
+        val etiquetas = arrayOf(
+            getString(R.string.tema_opcion_sistema),
+            getString(R.string.tema_opcion_claro),
+            getString(R.string.tema_opcion_oscuro),
+        )
+        val modos = intArrayOf(
+            AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
+            AppCompatDelegate.MODE_NIGHT_NO,
+            AppCompatDelegate.MODE_NIGHT_YES,
+        )
+        val modoActual = AppCompatDelegate.getDefaultNightMode()
+        val indiceMarcado = modos.indexOf(modoActual).let { if (it < 0) 0 else it }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.tema_dialog_titulo)
+            .setSingleChoiceItems(etiquetas, indiceMarcado) { dialog, indice ->
+                val modoElegido = modos[indice]
+                AppCompatDelegate.setDefaultNightMode(modoElegido)
+                val prefs = (application as CidraElectricApp).preferenciasUsuario
+                lifecycleScope.launch { prefs.setTema(modoElegido) }
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * Navega a la pantalla "Acerca de". Como es un destino accesible desde
+     * cualquier pantalla (no solo desde la lista), no usamos action y
+     * navegamos por id directamente.
+     */
+    private fun navegarAAcercaDe() {
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+        if (navController.currentDestination?.id != R.id.acercaDeFragment) {
+            navController.navigate(R.id.acercaDeFragment)
+        }
+    }
+
+    /**
+     * Navega al mapa desde la acción de la toolbar (solo se invoca en tablet).
+     * Reutilizamos la acción definida en `nav_graph.xml` para que el back
+     * stack se gestione igual que cuando se pulsa el FAB en móvil.
+     */
+    private fun navegarAlMapa() {
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+        val actionId = R.id.action_listaPuntosFragment_to_mapaPuntosFragment
+        if (navController.currentDestination?.getAction(actionId) != null) {
+            navController.navigate(actionId)
+        } else {
+            navController.navigate(R.id.mapaPuntosFragment)
         }
     }
 

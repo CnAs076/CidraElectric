@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Flags booleanos por configuración. El sistema cualifica este recurso con
+  `values-sw600dp/bools.xml` cuando el dispositivo es una tablet (ancho mínimo
+  >= 600dp). Permite que el código pregunte "¿estoy en tablet?" sin medir
+  pantallas a mano.
+-->
+<resources>
+    <bool name="is_tablet">false</bool>
+</resources>

@@ -6,9 +6,31 @@
         android:title="@string/menu_buscar"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="ifRoom|collapseActionView" />
+    <!--
+      "Mapa" sólo se muestra en tablet (la activity decide la visibilidad
+      según `R.bool.is_tablet` y la destino actual de Navigation). En móvil
+      el acceso al mapa sigue siendo el FAB del fragment de lista, que es lo
+      que recomienda Material para pantallas pequeñas.
+    -->
+    <item
+        android:id="@+id/action_mapa"
+        android:icon="@drawable/ic_mapa_toolbar"
+        android:title="@string/menu_mapa"
+        android:visible="false"
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_idioma"
         android:icon="@drawable/ic_translate"
         android:title="@string/menu_idioma"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_tema"
+        android:icon="@drawable/ic_tema"
+        android:title="@string/menu_tema"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_acerca_de"
+        android:icon="@drawable/ic_info"
+        android:title="@string/menu_acerca_de"
         app:showAsAction="never" />
 </menu>

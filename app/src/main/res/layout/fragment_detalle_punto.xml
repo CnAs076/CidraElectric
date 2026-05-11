@@ -25,7 +25,7 @@
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/ivPuntoDetalleFull"
         android:layout_width="0dp"
-        android:layout_height="250dp"
+        android:layout_height="@dimen/detalle_hero_height"
         android:background="@color/white"
         android:contentDescription="@string/content_description_foto_cabecera"
         android:scaleType="centerCrop"
@@ -214,6 +214,18 @@
                 app:constraint_referenced_ids="imageOperadorLogo,textLabelOperador,textOperadorNombre"
                 tools:visibility="visible" />
 
+            <!-- Barrera horizontal que recoge el elemento más bajo entre el
+                 logo del operador (40dp) y el texto del nombre (puede ocupar
+                 varias líneas, ej. "Business Owner at Location"). Sin esta
+                 barrera el divisor se anclaba al logo y los nombres largos se
+                 solapaban con el bloque de potencia. -->
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/barrierOperador"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="imageOperadorLogo,textOperadorNombre" />
+
             <View
                 android:id="@+id/dividerTrasOperador"
                 android:layout_width="0dp"
@@ -223,7 +235,7 @@
                 android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/imageOperadorLogo"
+                app:layout_constraintTop_toBottomOf="@id/barrierOperador"
                 tools:visibility="visible" />
 
             <ImageView
@@ -260,6 +272,17 @@
                 app:layout_constraintTop_toBottomOf="@id/textLabelPotencia"
                 tools:text="150.0 kW" />
 
+            <!-- Misma idea: el bloque "potencia" tiene icono (40dp) y texto
+                 que puede ocupar varias líneas en pantallas estrechas. La
+                 barrera asegura que el divisor cae bajo el más alto de los
+                 dos. -->
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/barrierPotencia"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="imageFichaPotencia,textPotenciaInfo" />
+
             <View
                 android:id="@+id/dividerPotencia"
                 android:layout_width="0dp"
@@ -268,7 +291,7 @@
                 android:background="?android:attr/listDivider"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/imageFichaPotencia" />
+                app:layout_constraintTop_toBottomOf="@id/barrierPotencia" />
 
             <TextView
                 android:id="@+id/textFichaConectoresTitulo"

@@ -56,10 +56,20 @@ class DetallePuntoFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.buttonMostrarUbicacion.setOnClickListener {
-            findNavController().navigate(
-                R.id.action_detallePuntoFragment_to_mapaPuntosFragment,
-                bundleOf(MapaPuntosFragment.ARG_FOCUS_PUNTO_ID to puntoId),
-            )
+            // En modo móvil el detalle es un destino del nav_graph y podemos
+            // usar la acción específica (que aplica `popUpToInclusive` para
+            // sacar el detalle del back stack). En modo tablet el detalle se
+            // embebe dentro del fragment de lista y el destino actual del
+            // NavController sigue siendo `listaPuntosFragment`, así que la
+            // acción no existe desde ahí: navegamos al mapa por su id directo.
+            val nav = findNavController()
+            val args = bundleOf(MapaPuntosFragment.ARG_FOCUS_PUNTO_ID to puntoId)
+            val actionId = R.id.action_detallePuntoFragment_to_mapaPuntosFragment
+            if (nav.currentDestination?.getAction(actionId) != null) {
+                nav.navigate(actionId, args)
+            } else {
+                nav.navigate(R.id.mapaPuntosFragment, args)
+            }
         }
 
         viewModel.uiState.observe(viewLifecycleOwner) { state ->

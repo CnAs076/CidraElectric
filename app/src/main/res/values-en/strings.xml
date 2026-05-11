@@ -37,8 +37,28 @@
     <string name="mapa_busqueda_hint">Search by city, address or title</string>
     <string name="menu_buscar">Search</string>
     <string name="menu_idioma">Language</string>
+    <string name="menu_mapa">Map</string>
+    <string name="menu_tema">Theme</string>
+    <string name="menu_acerca_de">About</string>
     <string name="idioma_dialog_titulo">Choose language</string>
     <string name="idioma_opcion_sistema">System default</string>
+    <string name="tema_dialog_titulo">Choose theme</string>
+    <string name="tema_opcion_sistema">System default</string>
+    <string name="tema_opcion_claro">Light</string>
+    <string name="tema_opcion_oscuro">Dark</string>
+
+    <string name="title_acerca_de">About</string>
+    <string name="acerca_version">Version %1$s</string>
+    <string name="acerca_descripcion">App that locates electric vehicle charging points in Asturias using open data from OpenChargeMap.</string>
+    <string name="acerca_seccion_autor">Author</string>
+    <string name="acerca_autor">Jorge Enrique Fernández Martínez · Mobile computing · University of Oviedo</string>
+    <string name="acerca_seccion_datos">Data source</string>
+    <string name="acerca_datos_ocm">Data provided by OpenChargeMap under the ODbL 1.0 license.</string>
+    <string name="acerca_seccion_librerias">Libraries and assets</string>
+    <string name="acerca_librerias_detalle">Material 3, AndroidX, Retrofit, Moshi, Room, Coil, Google Maps, DataStore, SlidingPaneLayout. Detailed justification in docs/LIBRERIAS.md.</string>
+    <string name="acerca_iconos_detalle">Vector icons: Material Symbols (Apache 2.0). Connector icons adapted from binary-butterfly/charging-station-connector-icons (CC0).</string>
+    <string name="acerca_seccion_licencia">License</string>
+    <string name="acerca_licencia_detalle">Non-commercial academic project. Operator logos are registered trademarks of their respective owners and are reproduced for informative purposes under Spanish copyright law (Art. 35 LPI).</string>
     <string name="creditos_conectores_titulo">Connector icons</string>
     <string name="creditos_conectores_detalle">Type 2, CCS Combo 2 and CHAdeMO icons adapted from binary-butterfly/charging-station-connector-icons (Iseris Design + binary butterfly GmbH for Stadtnavi), CC0 1.0 Universal license.</string>
     <string name="mapa_chip_cerca_mi">Near me</string>
@@ -70,6 +90,8 @@
     <string name="conectores_conteo_punto">1 point</string>
     <string name="conectores_sin_datos">Loading the available connector types…</string>
     <string name="conectores_vacio">No data loaded yet.</string>
+    <string name="detalle_panel_placeholder_titulo">Pick a charging point</string>
+    <string name="detalle_panel_placeholder_descripcion">Tap any point on the list to see its details here.</string>
 
     <string name="punto_titulo_fallback">Station %1$d</string>
     <string name="punto_sin_direccion">No address</string>

@@ -66,6 +66,11 @@ kotlin {
     jvmToolchain(11)
 }
 
+// La justificación de cada dependencia externa (motivo de elección, uso en el
+// proyecto y licencia) está documentada de forma centralizada en
+// `docs/LIBRERIAS.md`. Aquí solo se listan los `implementation` para que
+// Gradle las resuelva; cualquier cambio de dependencia debe acompañarse del
+// correspondiente apunte en ese documento.
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
@@ -93,6 +98,11 @@ dependencies {
     implementation(libs.play.services.maps)
     implementation(libs.play.services.location)
     implementation(libs.androidx.datastore.preferences)
+    // SlidingPaneLayout: contenedor responsive lista/detalle que en pantallas
+    // anchas (>= ancho de la suma de ambos paneles) muestra los dos a la vez
+    // y en pantallas estrechas alterna entre ellos con un deslizado. Es la
+    // forma canónica que recomienda Google para "list-detail layout" en tablet.
+    implementation(libs.androidx.slidingpanelayout)
 
     // ---- Pruebas unitarias locales (src/test) ----
     // Se ejecutan en la JVM de desarrollo, sin emulador. Junit + Mockito para

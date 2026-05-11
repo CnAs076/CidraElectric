@@ -1,4 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dimensiones por defecto (configuración: teléfono, cualquier orientación).
+
+  Las que aquí aparecen están sobreescritas en `values-sw600dp/dimens.xml`
+  para tablets (sw600dp = ancho mínimo 600dp, que incluye Nexus 7 vertical).
+  De esta forma adaptamos la pantalla sin tocar código Kotlin ni los layouts
+  del directorio `layout/`: Android elige automáticamente el recurso correcto
+  según el dispositivo.
+-->
 <resources>
+    <!-- Detalle -->
     <dimen name="detalle_stroke_favorito">2dp</dimen>
+    <dimen name="detalle_hero_height">250dp</dimen>
+
+    <!-- Lista (item_punto_recarga) -->
+    <dimen name="lista_miniatura_size">56dp</dimen>
+    <dimen name="lista_card_padding">12dp</dimen>
+    <dimen name="lista_card_margin_horizontal">8dp</dimen>
+    <dimen name="lista_card_margin_vertical">4dp</dimen>
+    <dimen name="lista_text_start_margin">10dp</dimen>
 </resources>

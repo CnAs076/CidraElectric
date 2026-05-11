@@ -40,12 +40,35 @@
     <string name="mapa_busqueda_hint">Buscar por pueblo, dirección o título</string>
     <string name="menu_buscar">Buscar</string>
     <string name="menu_idioma">Idioma</string>
+    <string name="menu_mapa">Mapa</string>
+    <string name="menu_tema">Tema</string>
+    <string name="menu_acerca_de">Acerca de</string>
     <string name="idioma_dialog_titulo">Elige idioma</string>
     <string name="idioma_opcion_sistema">Predeterminado del sistema</string>
     <!-- Autoglotónimos: el nombre del idioma se muestra en el propio idioma
          para que el usuario lo identifique aunque la app esté en otra lengua. -->
     <string name="idioma_opcion_es" translatable="false">Español</string>
     <string name="idioma_opcion_en" translatable="false">English</string>
+    <string name="tema_dialog_titulo">Elige el tema</string>
+    <string name="tema_opcion_sistema">Predeterminado del sistema</string>
+    <string name="tema_opcion_claro">Claro</string>
+    <string name="tema_opcion_oscuro">Oscuro</string>
+
+    <!-- Pantalla "Acerca de". -->
+    <string name="title_acerca_de">Acerca de</string>
+    <string name="acerca_app_nombre" translatable="false">Cidra Electric</string>
+    <string name="acerca_version">Versión %1$s</string>
+    <string name="acerca_descripcion">Aplicación que localiza los puntos de recarga para vehículos eléctricos de Asturias usando datos abiertos de OpenChargeMap.</string>
+    <string name="acerca_seccion_autor">Autor</string>
+    <string name="acerca_autor">Jorge Enrique Fernández Martínez · Informática Móvil · Universidad de Oviedo</string>
+    <string name="acerca_seccion_datos">Fuente de datos</string>
+    <string name="acerca_datos_ocm">Datos cedidos por OpenChargeMap bajo licencia ODbL 1.0.</string>
+    <string name="acerca_datos_enlace" translatable="false">https://openchargemap.org</string>
+    <string name="acerca_seccion_librerias">Librerías y recursos</string>
+    <string name="acerca_librerias_detalle">Material 3, AndroidX, Retrofit, Moshi, Room, Coil, Google Maps, DataStore, SlidingPaneLayout. La justificación detallada está en docs/LIBRERIAS.md.</string>
+    <string name="acerca_iconos_detalle">Iconos vectoriales: Material Symbols (Apache 2.0). Iconos de conectores adaptados de binary-butterfly/charging-station-connector-icons (CC0).</string>
+    <string name="acerca_seccion_licencia">Licencia</string>
+    <string name="acerca_licencia_detalle">Proyecto académico no comercial. Los logos de operadores son marcas registradas de sus respectivos propietarios y se reproducen al amparo del Art. 35 LPI con fines informativos.</string>
     <string name="creditos_conectores_titulo">Iconos de conectores</string>
     <string name="creditos_conectores_detalle">Iconos Type 2, CCS Combo 2 y CHAdeMO adaptados de binary-butterfly/charging-station-connector-icons (Iseris Design + binary butterfly GmbH para Stadtnavi), licencia CC0 1.0 Universal.</string>
     <string name="mapa_chip_cerca_mi">Cerca de mí</string>
@@ -77,6 +100,8 @@
     <string name="conectores_conteo_punto">1 punto</string>
     <string name="conectores_sin_datos">Cargando los tipos de conector disponibles…</string>
     <string name="conectores_vacio">Aún no hay datos cargados.</string>
+    <string name="detalle_panel_placeholder_titulo">Selecciona un punto de recarga</string>
+    <string name="detalle_panel_placeholder_descripcion">Toca cualquier punto de la lista para ver su detalle aquí.</string>
 
     <!-- Fallbacks visibles al usuario cuando la API trae un punto incompleto. -->
     <string name="punto_titulo_fallback">Estación %1$d</string>

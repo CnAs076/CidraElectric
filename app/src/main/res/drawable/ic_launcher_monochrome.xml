@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Variante monocroma del icono para "themed icons" (Android 13+, API 33).
+
+  El sistema operativo tinta este drawable con el color de acento que el
+  usuario haya elegido en su tema dinámico (Material You). Por eso
+  entregamos una silueta única en blanco: la botella con el rayo recortado
+  en negativo gracias a `fillType="evenOdd"`. Cuando el sistema la tinta,
+  se ve la pastilla con forma de botella y, dentro de ella, el rayo
+  transparente, manteniendo la lectura del icono incluso monocolor.
+
+  Aplicamos la misma rotación -30° del foreground a través de un `<group>`
+  para que el aspecto coincida.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-30">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M48,23 L60,23 L60,29 L58,29 L58,47 Q72,47 72,57 L72,81 Q72,85 68,85 L40,85 Q36,85 36,81 L36,57 Q36,47 50,47 L50,29 L48,29 Z M48,62 v10 h4 v8 l8,-11 h-5 l5,-7 z" />
+    </group>
+</vector>

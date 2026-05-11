@@ -1,15 +1,18 @@
 package es.imovil.cidraelectric.data
 
 import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 /**
  * Preferencias persistentes del usuario. Guardamos aquí el estado de búsquedas
@@ -101,6 +104,25 @@ class PreferenciasUsuario(context: Context) {
         }
     }
 
+    // ---- Tema (modo claro / oscuro) ----
+
+    /**
+     * Lectura sincrónica del modo de tema guardado. La usa `Application.onCreate`
+     * para aplicar `AppCompatDelegate.setDefaultNightMode` antes de que se
+     * infle la primera Activity y así evitar parpadeos al arrancar la app.
+     *
+     * DataStore es async por diseño, así que la envolvemos en `runBlocking`.
+     * El coste real es de unos pocos ms y solo se paga una vez por proceso,
+     * que es preferible a montar un `SharedPreferences` paralelo.
+     */
+    fun getTemaSincrono(): Int = runBlocking {
+        leer(KEY_TEMA) ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+    }
+
+    suspend fun setTema(modo: Int) {
+        escribir(KEY_TEMA, modo)
+    }
+
     // ---- Helpers privados ----
 
     private suspend fun <T> leer(key: Preferences.Key<T>): T? = dataStore.data.first()[key]
@@ -120,6 +142,7 @@ class PreferenciasUsuario(context: Context) {
         val KEY_CAM_LAT = doublePreferencesKey("camara_lat")
         val KEY_CAM_LNG = doublePreferencesKey("camara_lng")
         val KEY_CAM_ZOOM = floatPreferencesKey("camara_zoom")
+        val KEY_TEMA = intPreferencesKey("modo_tema")
     }
 
     /** Tupla con el último encuadre del mapa. */

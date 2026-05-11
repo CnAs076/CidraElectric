@@ -1,13 +1,31 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!--
+      Tema claro de la app.
+
+      Hereda de `Theme.Material3.DayNight.NoActionBar` para que Material 3 nos
+      proporcione automáticamente la paleta clara y la variante oscura cuando
+      el dispositivo cambie al modo noche. La personalización específica de
+      dark mode vive en `values-night/themes.xml`, y las variantes oscuras de
+      nuestros colores propios (chips, badge de favorito, tinte de cabecera)
+      en `values-night/colors.xml`.
+
+      No fijamos `colorPrimary` aquí: usamos el lila por defecto de Material 3
+      como color de marca para coherencia con Material You. Si en el futuro
+      quisiéramos un morado corporativo distinto, basta con descomentar la
+      línea y crear el color en `colors.xml`.
+    -->
     <style name="Base.Theme.CidraElectric" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- <item name="colorPrimary">@color/cidra_primary</item> -->
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
     </style>
 
     <style name="Theme.CidraElectric" parent="Base.Theme.CidraElectric" />
 
-    <!-- Hero del detalle: solo esquinas inferiores redondeadas -->
+    <!--
+      Hero del detalle: ShapeAppearance reutilizable con esquinas inferiores
+      redondeadas. Lo aplica el `ShapeableImageView` de la cabecera para que la
+      foto del punto se funda visualmente con el contenido inferior.
+    -->
     <style name="ShapeAppearance.Cidra.DetailHero" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">0dp</item>

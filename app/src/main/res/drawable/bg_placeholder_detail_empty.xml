@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Círculo suave detrás del icono del estado vacío del panel de detalle
+  (tablet). Evita que un vector negro escalado se vea "pixelado" o roto
+  sobre fondo blanco.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/badge_favorito_bg" />
+</shape>

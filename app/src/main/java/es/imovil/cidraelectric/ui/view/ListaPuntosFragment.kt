@@ -6,13 +6,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.commit
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.slidingpanelayout.widget.SlidingPaneLayout
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
@@ -41,6 +44,24 @@ class ListaPuntosFragment : Fragment() {
     private var fusedClient: FusedLocationProviderClient? = null
     private var ignorarCambiosChips = false
 
+    /**
+     * Referencia al `SlidingPaneLayout` cuando estamos en modo tablet (existe
+     * solo en `layout-sw600dp/fragment_lista_puntos.xml`). En móvil es `null`
+     * y la navegación al detalle sigue siendo la clásica con `NavController`.
+     */
+    private var slidingPane: SlidingPaneLayout? = null
+
+    /**
+     * Callback del botón Atrás cuando el detalle está abierto encima de la
+     * lista en modo tablet vertical (single-pane). Cierra el panel en vez de
+     * salir de la app. Solo está habilitado cuando hay panel abierto.
+     */
+    private val cerrarPanelDetalleCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            slidingPane?.closePane()
+        }
+    }
+
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
@@ -58,16 +79,40 @@ class ListaPuntosFragment : Fragment() {
 
     private val adapter: PuntosAdapter by lazy {
         PuntosAdapter(
-            onPuntoClick = { punto ->
-                findNavController().navigate(
-                    R.id.action_listaPuntosFragment_to_detallePuntoFragment,
-                    bundleOf(DetallePuntoFragment.ARG_PUNTO_ID to punto.id),
-                )
-            },
+            onPuntoClick = { punto -> abrirDetallePunto(punto) },
             onFavoriteClick = { punto ->
                 viewModel.toggleFavorite(punto.id, punto.isFavorite)
             },
         )
+    }
+
+    /**
+     * Estrategia de apertura del detalle:
+     * - Si estamos en modo tablet ([slidingPane] != null), reemplazamos el
+     *   fragment del panel derecho y abrimos el panel. Así no perdemos la
+     *   lista de la izquierda en pantallas anchas y en pantallas estrechas
+     *   el detalle se desliza encima cubriendo la lista.
+     * - Si estamos en móvil, navegamos al detalle con `NavController` como
+     *   siempre. Cambia toda la pantalla.
+     */
+    private fun abrirDetallePunto(punto: PuntoRecarga) {
+        val pane = slidingPane
+        if (pane != null) {
+            childFragmentManager.commit {
+                setReorderingAllowed(true)
+                replace(
+                    R.id.detalleContainer,
+                    DetallePuntoFragment::class.java,
+                    bundleOf(DetallePuntoFragment.ARG_PUNTO_ID to punto.id),
+                )
+            }
+            pane.openPane()
+        } else {
+            findNavController().navigate(
+                R.id.action_listaPuntosFragment_to_detallePuntoFragment,
+                bundleOf(DetallePuntoFragment.ARG_PUNTO_ID to punto.id),
+            )
+        }
     }
 
     override fun onCreateView(
@@ -83,6 +128,8 @@ class ListaPuntosFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         fusedClient = LocationServices.getFusedLocationProviderClient(requireContext())
+
+        configurarSlidingPaneSiProcede(view)
 
         binding.recyclerPuntos.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerPuntos.adapter = adapter
@@ -279,8 +326,59 @@ class ListaPuntosFragment : Fragment() {
             }
     }
 
+    /**
+     * Localiza el `SlidingPaneLayout` solo si estamos en el layout de tablet.
+     * La raíz del layout de tablet es un `SlidingPaneLayout`, mientras que la
+     * del layout móvil es un `ConstraintLayout`; basta con comprobar el tipo.
+     *
+     * Nota: no le ponemos id explícito a la raíz porque ViewBinding exige que
+     * el id de la raíz coincida entre todas las variantes del layout, y el
+     * móvil no tiene `SlidingPaneLayout`.
+     *
+     * En modo tablet:
+     *  - Habilita el callback del botón Atrás para que cierre el panel del
+     *    detalle en lugar de salir de la app.
+     *  - Sincroniza el estado `enabled` del callback con la apertura del
+     *    panel a través de un `PanelSlideListener`.
+     */
+    private fun configurarSlidingPaneSiProcede(root: View) {
+        val pane = root as? SlidingPaneLayout ?: return
+        slidingPane = pane
+
+        // `lockMode` UNLOCKED por defecto; en pantallas grandes donde caben
+        // los dos paneles SlidingPaneLayout lo bloquea solo (no se puede
+        // arrastrar). En estrechas el usuario podrá deslizar con el dedo.
+        pane.addPanelSlideListener(object : SlidingPaneLayout.PanelSlideListener {
+            override fun onPanelSlide(panel: View, slideOffset: Float) = Unit
+
+            override fun onPanelOpened(panel: View) {
+                // Si la configuración es "slideable" (single-pane) y el panel
+                // del detalle está abierto encima de la lista, el botón Atrás
+                // debe cerrarlo. En two-pane el panel está siempre "abierto"
+                // pero `isSlideable` es false, así que el callback no actúa.
+                cerrarPanelDetalleCallback.isEnabled = pane.isSlideable && pane.isOpen
+            }
+
+            override fun onPanelClosed(panel: View) {
+                cerrarPanelDetalleCallback.isEnabled = false
+            }
+        })
+
+        // Estado inicial del callback (lo recalculamos en el primer layout
+        // por si la actividad se recrea con el panel ya abierto).
+        pane.post {
+            cerrarPanelDetalleCallback.isEnabled = pane.isSlideable && pane.isOpen
+        }
+
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            cerrarPanelDetalleCallback,
+        )
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        slidingPane = null
         fusedClient = null
         _binding = null
     }

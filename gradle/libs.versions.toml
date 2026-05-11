@@ -1,3 +1,9 @@
+# Catálogo de versiones de Gradle.
+#
+# La justificación de cada librería (por qué se eligió, dónde se usa y bajo
+# qué licencia) está centralizada en `docs/LIBRERIAS.md`. Mantener ese
+# documento al día cada vez que se añade/quita una dependencia.
+
 [versions]
 agp = "8.7.3"
 kotlin = "2.0.21"
@@ -21,6 +27,7 @@ playServicesMaps = "19.0.0"
 playServicesLocation = "21.3.0"
 secretsGradlePlugin = "2.0.1"
 datastore = "1.1.1"
+slidingpanelayout = "1.2.0"
 mockito = "5.14.2"
 mockitoKotlin = "5.4.0"
 coroutinesTest = "1.8.1"
@@ -55,6 +62,7 @@ androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "s
 play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+androidx-slidingpanelayout = { group = "androidx.slidingpanelayout", name = "slidingpanelayout", version.ref = "slidingpanelayout" }
 
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
 mockito-kotlin = { group = "org.mockito.kotlin", name = "mockito-kotlin", version.ref = "mockitoKotlin" }
