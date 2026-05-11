@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tesla NACS / Model S/X / Supercharger (conector propietario, 5 pines, SAE J3400).
+    Siempre tethered: el poste lleva siempre el cable atado.
+    Diseñado a mano siguiendo la convención visual de
+    binary-butterfly/charging-station-connector-icons (CC0 1.0).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="36dp"
+    android:viewportWidth="320"
+    android:viewportHeight="440">
+
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#000000"
+        android:strokeWidth="44"
+        android:strokeLineCap="round"
+        android:pathData="M160,275 C 160,355 100,355 75,415" />
+
+    <path
+        android:fillColor="#000000"
+        android:pathData="M50,0 L270,0 A50,50 0 0 1 320,50 L320,250 A50,50 0 0 1 270,300 L50,300 A50,50 0 0 1 0,250 L0,50 A50,50 0 0 1 50,0 Z" />
+
+    <path
+        android:fillColor="#000000"
+        android:pathData="M55,12 L265,12 A43,43 0 0 1 308,55 L308,245 A43,43 0 0 1 265,288 L55,288 A43,43 0 0 1 12,245 L12,55 A43,43 0 0 1 55,12 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M55,90 a35,35 0 1 0 70,0 a35,35 0 1 0 -70,0 Z" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M195,90 a35,35 0 1 0 70,0 a35,35 0 1 0 -70,0 Z" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M138,160 a22,22 0 1 0 44,0 a22,22 0 1 0 -44,0 Z" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M75,230 a20,20 0 1 0 40,0 a20,20 0 1 0 -40,0 Z" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M205,230 a20,20 0 1 0 40,0 a20,20 0 1 0 -40,0 Z" />
+
+</vector>

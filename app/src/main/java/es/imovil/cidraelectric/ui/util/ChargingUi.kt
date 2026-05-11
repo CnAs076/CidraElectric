@@ -23,6 +23,10 @@ object ChargingUi {
         32, 33 -> R.drawable.connector_ccs2
         2 -> R.drawable.connector_chademo
         13, 28 -> R.drawable.connector_schuko
+        27, 30 -> R.drawable.connector_tesla
+        29 -> R.drawable.connector_tesla_roadster
+        16, 34 -> R.drawable.connector_cee3
+        17, 35 -> R.drawable.connector_cee5
         else -> R.drawable.ic_ev_station
     }
 

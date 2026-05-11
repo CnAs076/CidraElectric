@@ -45,28 +45,59 @@ class PuntosAdapter(
 
         fun bind(punto: PuntoRecarga) {
             val ctx = binding.root.context
+            binding.imageMiniatura.tag = punto.id
             // Prioridad: foto del sitio (thumbnail en lista) -> logo operador.
             val urlFotoSitio = punto.thumbnailUrl?.takeIf { it.isNotBlank() }
             val logoRes = PuntosAdapter.getOperatorLogo(punto.operatorInfo?.title)
+            // Si el logo es claro (p. ej. PowerDot) usamos un fondo oscuro para que se lea.
+            // Cuando hay foto real ignoramos esto: la foto se ve bien sobre cualquier fondo.
+            val fondoOscuro = urlFotoSitio == null &&
+                OperatorLogos.necesitaFondoOscuro(punto.operatorInfo?.title)
+            binding.frameMiniaturaContenedor.setBackgroundResource(
+                if (fondoOscuro) R.drawable.bg_miniatura_operador_oscuro
+                else R.drawable.bg_miniatura_operador,
+            )
             // Reset inmediato para evitar ghosting por reciclaje.
             binding.imageMiniatura.setImageResource(R.drawable.img_photo_loading_placeholder)
-            binding.imageMiniatura.load(urlFotoSitio) {
-                // Placeholder neutro mientras llega red; logo como fallback/error.
-                placeholder(R.drawable.img_photo_loading_placeholder)
-                error(logoRes)
-                fallback(logoRes)
-                crossfade(true)
+            if (urlFotoSitio == null) {
+                // Solo logo operador: encajar entero y centrado (centerCrop recorta logos anchos).
+                binding.imageMiniatura.scaleType = ImageView.ScaleType.FIT_CENTER
+                binding.imageMiniatura.load(logoRes) {
+                    placeholder(R.drawable.img_photo_loading_placeholder)
+                    crossfade(true)
+                }
+            } else {
+                binding.imageMiniatura.scaleType = ImageView.ScaleType.CENTER_CROP
+                binding.imageMiniatura.load(urlFotoSitio) {
+                    placeholder(R.drawable.img_photo_loading_placeholder)
+                    error(logoRes)
+                    fallback(logoRes)
+                    crossfade(true)
+                    listener(
+                        onSuccess = { _, _ ->
+                            if (binding.imageMiniatura.tag == punto.id) {
+                                binding.imageMiniatura.scaleType = ImageView.ScaleType.CENTER_CROP
+                            }
+                        },
+                        onError = { _, _ ->
+                            if (binding.imageMiniatura.tag == punto.id) {
+                                binding.imageMiniatura.scaleType = ImageView.ScaleType.FIT_CENTER
+                            }
+                        },
+                    )
+                }
             }
 
             val info = punto.addressInfo
             binding.textTitulo.text = info?.title?.takeIf { it.isNotBlank() }
-                ?: "Estación ${punto.id}"
+                ?: ctx.getString(R.string.punto_titulo_fallback, punto.id)
 
             val partes = listOfNotNull(
                 info?.addressLine1?.takeIf { it.isNotBlank() },
                 info?.town?.takeIf { it.isNotBlank() },
             )
-            binding.textDireccion.text = partes.joinToString(", ").ifBlank { "Sin dirección" }
+            binding.textDireccion.text = partes.joinToString(", ")
+                .ifBlank { ctx.getString(R.string.punto_sin_direccion) }
 
             val rayo = ctx.getString(R.string.icono_rayo) + "\u00A0"
             val maxKw = punto.connections?.mapNotNull { it.powerKw }?.maxOrNull()

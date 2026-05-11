@@ -24,6 +24,15 @@
             app:singleLine="true">
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipListaCiudad"
+                style="@style/Widget.MaterialComponents.Chip.Action"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/mapa_chip_ciudad"
+                app:chipIcon="@drawable/ic_ubicacion_mapa"
+                app:chipIconVisible="true" />
+
+            <com.google.android.material.chip.Chip
                 android:id="@+id/chipListaCercaMi"
                 style="@style/Widget.MaterialComponents.Chip.Filter"
                 android:layout_width="wrap_content"
@@ -31,25 +40,22 @@
                 android:text="@string/mapa_chip_cerca_mi" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/chipListaCargaRapida"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:id="@+id/chipListaConectores"
+                style="@style/Widget.MaterialComponents.Chip.Action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/mapa_chip_carga_rapida" />
+                android:text="@string/chip_conectores_neutro"
+                app:chipIcon="@drawable/ic_conectores_plug"
+                app:chipIconVisible="true" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/chipListaType2"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:id="@+id/chipListaFiltros"
+                style="@style/Widget.MaterialComponents.Chip.Action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/mapa_chip_type2" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipListaCcs"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/mapa_chip_ccs" />
+                android:text="@string/chip_filtros_neutro"
+                app:chipIcon="@drawable/ic_filtros_tune"
+                app:chipIconVisible="true" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 

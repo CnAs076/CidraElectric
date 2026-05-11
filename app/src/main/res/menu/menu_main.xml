@@ -6,4 +6,9 @@
         android:title="@string/menu_buscar"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="ifRoom|collapseActionView" />
+    <item
+        android:id="@+id/action_idioma"
+        android:icon="@drawable/ic_translate"
+        android:title="@string/menu_idioma"
+        app:showAsAction="never" />
 </menu>

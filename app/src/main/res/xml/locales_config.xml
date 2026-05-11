@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lista de idiomas soportados por la app. A partir de Android 13 (API 33) el
+  sistema usa este archivo para mostrar al usuario la preferencia "Idioma de
+  la aplicación" en Settings. En versiones anteriores no estorba: se ignora.
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="es" />
+    <locale android:name="en" />
+</locale-config>

@@ -39,10 +39,74 @@
     <string name="mapa_tu_ubicacion">Tu ubicación</string>
     <string name="mapa_busqueda_hint">Buscar por pueblo, dirección o título</string>
     <string name="menu_buscar">Buscar</string>
+    <string name="menu_idioma">Idioma</string>
+    <string name="idioma_dialog_titulo">Elige idioma</string>
+    <string name="idioma_opcion_sistema">Predeterminado del sistema</string>
+    <!-- Autoglotónimos: el nombre del idioma se muestra en el propio idioma
+         para que el usuario lo identifique aunque la app esté en otra lengua. -->
+    <string name="idioma_opcion_es" translatable="false">Español</string>
+    <string name="idioma_opcion_en" translatable="false">English</string>
     <string name="creditos_conectores_titulo">Iconos de conectores</string>
     <string name="creditos_conectores_detalle">Iconos Type 2, CCS Combo 2 y CHAdeMO adaptados de binary-butterfly/charging-station-connector-icons (Iseris Design + binary butterfly GmbH para Stadtnavi), licencia CC0 1.0 Universal.</string>
     <string name="mapa_chip_cerca_mi">Cerca de mí</string>
     <string name="mapa_chip_carga_rapida">Carga rápida</string>
     <string name="mapa_chip_type2">Type 2</string>
     <string name="mapa_chip_ccs">CCS</string>
+    <string name="mapa_chip_ciudad">Ciudad</string>
+    <string name="mapa_chip_ciudad_seleccionada">Ciudad: %1$s</string>
+    <string name="dialog_titulo_ciudad">Filtrar por ciudad</string>
+    <string name="dialog_opcion_todas_ciudades">Todas las ciudades</string>
+    <string name="dialog_ciudades_vacio">Aún no hay datos cargados.</string>
+    <string name="filtros_titulo">Filtros</string>
+    <string name="filtros_subtitulo">Refina los puntos que ya estás viendo. Los criterios de búsqueda (ciudad, tipo, proximidad) están sobre el mapa y la lista.</string>
+    <string name="filtros_carga_rapida">Solo carga rápida</string>
+    <string name="filtros_carga_rapida_desc">Mantiene los puntos con al menos un conector ≥ 50 kW.</string>
+    <string name="filtros_solo_operativos">Solo operativos</string>
+    <string name="filtros_solo_operativos_desc">Excluye los puntos en mantenimiento o con estado desconocido.</string>
+    <string name="filtros_solo_favoritos">Solo favoritos</string>
+    <string name="filtros_solo_favoritos_desc">Muestra únicamente los puntos que has marcado con la estrella.</string>
+    <string name="filtros_limpiar">Limpiar</string>
+    <string name="filtros_aceptar">Hecho</string>
+    <string name="chip_filtros_neutro">Filtros</string>
+    <string name="chip_filtros_con_contador">Filtros (%1$d)</string>
+    <string name="chip_conectores_neutro">Conectores</string>
+    <string name="chip_conectores_con_contador">Conectores (%1$d)</string>
+    <string name="conectores_titulo">Tipos de conector</string>
+    <string name="conectores_subtitulo">Marca los conectores que necesitas. Se mostrarán los puntos que tengan al menos uno de los seleccionados.</string>
+    <string name="conectores_conteo_puntos">%1$d puntos</string>
+    <string name="conectores_conteo_punto">1 punto</string>
+    <string name="conectores_sin_datos">Cargando los tipos de conector disponibles…</string>
+    <string name="conectores_vacio">Aún no hay datos cargados.</string>
+
+    <!-- Fallbacks visibles al usuario cuando la API trae un punto incompleto. -->
+    <string name="punto_titulo_fallback">Estación %1$d</string>
+    <string name="punto_sin_direccion">Sin dirección</string>
+    <string name="error_carga_puntos">Error al cargar puntos</string>
+
+    <!-- Etiquetas de tipos de conector (IDs OpenChargeMap). Se traducen para que
+         el bottom sheet de filtros sea coherente con el idioma del dispositivo. -->
+    <string name="connector_type_fallback">Tipo %1$d</string>
+    <string name="connector_type_unknown_named">Tipo estándar (ID %1$d)</string>
+    <string name="connector_type_0">Desconocido</string>
+    <string name="connector_type_1">Type 1 (J1772)</string>
+    <string name="connector_type_2">CHAdeMO</string>
+    <string name="connector_type_3">BS1363 (UK Tipo G)</string>
+    <string name="connector_type_4">Blue Commando (CEE 16A)</string>
+    <string name="connector_type_13">Europlug (CEE 7/16)</string>
+    <string name="connector_type_16">CEE 3 pines (industrial)</string>
+    <string name="connector_type_17">CEE 5 pines (industrial)</string>
+    <string name="connector_type_25">Type 2 (Mennekes, enchufe)</string>
+    <string name="connector_type_26">SCAME Type 3C</string>
+    <string name="connector_type_27">Tesla Supercharger</string>
+    <string name="connector_type_28">Schuko (CEE 7/4, Tipo F)</string>
+    <string name="connector_type_29">Tesla Roadster</string>
+    <string name="connector_type_30">Tesla (Model S/X)</string>
+    <string name="connector_type_32">CCS Combo 1 (Type 1)</string>
+    <string name="connector_type_33">CCS Combo 2 (Type 2)</string>
+    <string name="connector_type_34">IEC 60309 3 pines</string>
+    <string name="connector_type_35">IEC 60309 5 pines</string>
+    <string name="connector_type_36">SCAME Type 3A (baja potencia)</string>
+    <string name="connector_type_1036">Type 2 (cable integrado)</string>
+    <string name="connector_type_1037">Tipo J (Suiza, T13)</string>
+    <string name="connector_type_1041">Trifásico 5 pines (AS/NZ 3123)</string>
 </resources>

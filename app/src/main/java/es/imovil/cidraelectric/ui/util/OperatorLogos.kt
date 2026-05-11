@@ -52,4 +52,15 @@ object OperatorLogos {
             else -> R.drawable.logo_generico
         }
     }
+
+    /**
+     * Indica si el logo del operador es claro/blanco y necesita un fondo oscuro
+     * para verse bien en miniaturas (donde el fondo por defecto es blanco).
+     */
+    fun necesitaFondoOscuro(operatorName: String?): Boolean {
+        if (operatorName.isNullOrBlank()) return false
+        return operatorName.contains("powerdot", ignoreCase = true) ||
+            operatorName.contains("power dot", ignoreCase = true) ||
+            operatorName.contains("power-dot", ignoreCase = true)
+    }
 }

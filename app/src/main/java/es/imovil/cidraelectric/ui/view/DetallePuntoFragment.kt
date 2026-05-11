@@ -38,7 +38,8 @@ class DetallePuntoFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: PuntosViewModel by activityViewModels {
-        PuntosViewModelFactory((requireActivity().application as CidraElectricApp).puntosRepository)
+        val app = requireActivity().application as CidraElectricApp
+        PuntosViewModelFactory(app.puntosRepository, app.preferenciasUsuario)
     }
 
     private val puntoId: Int by lazy { requireArguments().getInt(ARG_PUNTO_ID) }
@@ -102,6 +103,7 @@ class DetallePuntoFragment : Fragment() {
         // Prioridad: foto del sitio en alta -> logo operador.
         val urlFotoSitio = punto.fullImageUrl?.takeIf { it.isNotBlank() }
         val logoRes = getOperatorLogo(punto.operatorInfo?.title)
+        val operadorClaro = OperatorLogos.necesitaFondoOscuro(punto.operatorInfo?.title)
 
         binding.ivPuntoDetalleFull.setPadding(0, 0, 0, 0)
         binding.ivPuntoDetalleFull.isVisible = true
@@ -114,6 +116,14 @@ class DetallePuntoFragment : Fragment() {
             val pad = (36 * resources.displayMetrics.density).toInt()
             binding.ivPuntoDetalleFull.setPadding(pad, pad, pad, pad)
         }
+        // Cabecera: si no hay foto y el logo es claro, fondo oscuro para legibilidad.
+        binding.ivPuntoDetalleFull.setBackgroundColor(
+            ContextCompat.getColor(
+                ctx,
+                if (urlFotoSitio == null && operadorClaro) R.color.cabecera_logo_oscuro
+                else R.color.white,
+            ),
+        )
         // Reset inmediato + carga única con fallback al logo operador.
         binding.ivPuntoDetalleFull.setImageResource(R.drawable.img_photo_loading_placeholder)
         binding.ivPuntoDetalleFull.load(urlFotoSitio) {
@@ -190,6 +200,11 @@ class DetallePuntoFragment : Fragment() {
             binding.textOperadorNombre.text = opTitle
             binding.imageOperadorLogo.setImageResource(getOperatorLogo(opTitle))
             binding.imageOperadorLogo.imageTintList = null
+            binding.imageOperadorLogo.setBackgroundResource(
+                if (OperatorLogos.necesitaFondoOscuro(opTitle))
+                    R.drawable.bg_logo_operador_oscuro
+                else 0,
+            )
         } else {
             binding.rowOperadorFicha.isVisible = false
             binding.dividerTrasOperador.isVisible = false
@@ -231,8 +246,12 @@ class DetallePuntoFragment : Fragment() {
             )
             cellBinding.cellConnectorIcon.setImageResource(getConnectorIcon(typeId))
             cellBinding.cellConnectorIcon.imageTintList = null
-            cellBinding.cellConnectorCaption.text =
-                ConnectionTypeLabels.etiqueta(typeId).orEmpty()
+            val resId = ConnectionTypeLabels.etiquetaResId(typeId)
+            cellBinding.cellConnectorCaption.text = if (resId != null) {
+                getString(resId)
+            } else {
+                getString(R.string.connector_type_fallback, typeId)
+            }
 
             val row = index / 2
             val col = index % 2

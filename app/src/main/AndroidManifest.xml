@@ -12,6 +12,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.CidraElectric">
@@ -29,6 +30,23 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+          AppCompat 1.6 inyecta este servicio automáticamente con
+          `autoStoreLocales=false`. Lo sobrescribimos a `true` para que en
+          API 26-32 (donde Android todavía no gestiona el "per-app language"
+          del sistema) sea AppCompat quien persista la elección del usuario
+          entre arranques. En API 33+ el sistema lo guarda nativamente y
+          este flag se ignora.
+        -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
     </application>
 
 </manifest>

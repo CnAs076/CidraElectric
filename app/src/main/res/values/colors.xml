@@ -25,4 +25,6 @@
     <color name="brand_endesa">#0072CE</color>
     <color name="brand_tesla">#E82127</color>
     <color name="brand_edp">#00A443</color>
+    <!-- Fondo de cabecera cuando solo se muestra logo claro (PowerDot, etc.). -->
+    <color name="cabecera_logo_oscuro">#1B1B1B</color>
 </resources>

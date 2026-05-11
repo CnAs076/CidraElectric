@@ -24,6 +24,7 @@ import es.imovil.cidraelectric.databinding.FragmentListaPuntosBinding
 import es.imovil.cidraelectric.model.PuntoRecarga
 import es.imovil.cidraelectric.state.AppUIState
 import es.imovil.cidraelectric.ui.adapter.PuntosAdapter
+import es.imovil.cidraelectric.ui.util.CiudadFiltroDialog
 import es.imovil.cidraelectric.ui.viewmodel.PuntosViewModel
 import es.imovil.cidraelectric.ui.viewmodel.PuntosViewModelFactory
 
@@ -33,7 +34,8 @@ class ListaPuntosFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: PuntosViewModel by activityViewModels {
-        PuntosViewModelFactory((requireActivity().application as CidraElectricApp).puntosRepository)
+        val app = requireActivity().application as CidraElectricApp
+        PuntosViewModelFactory(app.puntosRepository, app.preferenciasUsuario)
     }
 
     private var fusedClient: FusedLocationProviderClient? = null
@@ -103,7 +105,8 @@ class ListaPuntosFragment : Fragment() {
                 is AppUIState.Error -> {
                     binding.swipeRefresh.isRefreshing = false
                     submitListaFiltradaConScroll(emptyList())
-                    Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG).show()
+                    val mensaje = state.message.ifBlank { getString(R.string.error_carga_puntos) }
+                    Snackbar.make(binding.root, mensaje, Snackbar.LENGTH_LONG).show()
                 }
             }
         }
@@ -112,6 +115,33 @@ class ListaPuntosFragment : Fragment() {
             if (viewModel.uiState.value is AppUIState.Success) {
                 submitListaFiltradaConScroll(visibles)
             }
+            actualizarContadorFiltros()
+            actualizarContadorConectores()
+        }
+
+        viewModel.filtroCiudad.observe(viewLifecycleOwner) { ciudad ->
+            actualizarChipCiudad(ciudad)
+        }
+
+        // Sincronización en directo de los chips de "Conectores" y "Filtros"
+        // cuando el usuario cambia la selección desde sus bottom sheets:
+        // observamos directamente los LiveData del ViewModel para no depender
+        // de la pipeline de `puntosVisibles`.
+        viewModel.filtroTiposConector.observe(viewLifecycleOwner) {
+            actualizarContadorConectores()
+        }
+        viewModel.filtroCargaRapida.observe(viewLifecycleOwner) { actualizarContadorFiltros() }
+        viewModel.filtroSoloOperativos.observe(viewLifecycleOwner) { actualizarContadorFiltros() }
+        viewModel.filtroSoloFavoritos.observe(viewLifecycleOwner) { actualizarContadorFiltros() }
+
+        // Cuando el VM termine de restaurar prefs (asíncrono), reflejamos el
+        // estado del chip sin volver a disparar el listener (que volvería a
+        // pedir el permiso de ubicación, etc.).
+        viewModel.ordenarPorCercania.observe(viewLifecycleOwner) { activo ->
+            if (binding.chipListaCercaMi.isChecked == activo) return@observe
+            ignorarCambiosChips = true
+            binding.chipListaCercaMi.isChecked = activo
+            ignorarCambiosChips = false
         }
 
         if (viewModel.uiState.value !is AppUIState.Success) {
@@ -129,22 +159,9 @@ class ListaPuntosFragment : Fragment() {
     private fun sincronizarChipsDesdeViewModel() {
         ignorarCambiosChips = true
         binding.chipListaCercaMi.isChecked = viewModel.ordenarPorCercaniaActivo()
-        binding.chipListaCargaRapida.isChecked = viewModel.filtroCargaRapidaActivo()
-        when (viewModel.filtroTipoActual()?.trim()?.lowercase()) {
-            "type 2" -> {
-                binding.chipListaType2.isChecked = true
-                binding.chipListaCcs.isChecked = false
-            }
-            "ccs" -> {
-                binding.chipListaCcs.isChecked = true
-                binding.chipListaType2.isChecked = false
-            }
-            else -> {
-                binding.chipListaType2.isChecked = false
-                binding.chipListaCcs.isChecked = false
-            }
-        }
         ignorarCambiosChips = false
+        actualizarContadorFiltros()
+        actualizarContadorConectores()
     }
 
     private fun submitListaFiltradaConScroll(items: List<PuntoRecarga>) {
@@ -156,6 +173,18 @@ class ListaPuntosFragment : Fragment() {
     }
 
     private fun configurarChipsFiltrosLista() {
+        binding.chipListaCiudad.setOnClickListener {
+            CiudadFiltroDialog.mostrar(
+                contexto = requireContext(),
+                ciudades = viewModel.ciudadesDisponibles.value.orEmpty(),
+                seleccionada = viewModel.filtroCiudadActual(),
+                onSeleccion = { ciudad -> viewModel.setFiltroCiudad(ciudad) },
+            )
+        }
+        binding.chipListaCiudad.setOnCloseIconClickListener {
+            viewModel.setFiltroCiudad(null)
+        }
+
         binding.chipListaCercaMi.setOnCheckedChangeListener { _, checked ->
             if (ignorarCambiosChips) return@setOnCheckedChangeListener
             if (checked) {
@@ -173,27 +202,49 @@ class ListaPuntosFragment : Fragment() {
                 viewModel.setOrdenarPorCercania(false)
             }
         }
-        binding.chipListaCargaRapida.setOnCheckedChangeListener { _, checked ->
-            if (ignorarCambiosChips) return@setOnCheckedChangeListener
-            viewModel.setFiltroCargaRapida(checked)
+        binding.chipListaConectores.setOnClickListener {
+            ConectoresBottomSheet().show(parentFragmentManager, ConectoresBottomSheet.TAG)
         }
-        binding.chipListaType2.setOnCheckedChangeListener { _, checked ->
-            if (ignorarCambiosChips) return@setOnCheckedChangeListener
-            if (checked) {
-                binding.chipListaCcs.isChecked = false
-                viewModel.setFiltroTipo("Type 2")
-            } else if (!binding.chipListaCcs.isChecked) {
-                viewModel.setFiltroTipo(null)
-            }
+        binding.chipListaFiltros.setOnClickListener {
+            FiltrosBottomSheet().show(parentFragmentManager, FiltrosBottomSheet.TAG)
         }
-        binding.chipListaCcs.setOnCheckedChangeListener { _, checked ->
-            if (ignorarCambiosChips) return@setOnCheckedChangeListener
-            if (checked) {
-                binding.chipListaType2.isChecked = false
-                viewModel.setFiltroTipo("CCS")
-            } else if (!binding.chipListaType2.isChecked) {
-                viewModel.setFiltroTipo(null)
-            }
+    }
+
+    /** Refresca el texto del chip "Filtros" con el contador de filtros activos. */
+    private fun actualizarContadorFiltros() {
+        val activos = viewModel.filtrosRefinamientoActivos()
+        binding.chipListaFiltros.text = if (activos == 0) {
+            getString(R.string.chip_filtros_neutro)
+        } else {
+            getString(R.string.chip_filtros_con_contador, activos)
+        }
+    }
+
+    /** Refresca el texto del chip "Conectores" con el número de tipos seleccionados. */
+    private fun actualizarContadorConectores() {
+        val seleccionados = viewModel.filtroTiposConectorActual().size
+        binding.chipListaConectores.text = if (seleccionados == 0) {
+            getString(R.string.chip_conectores_neutro)
+        } else {
+            getString(R.string.chip_conectores_con_contador, seleccionados)
+        }
+    }
+
+    /**
+     * Refresca el aspecto del chip "Ciudad" según el filtro vigente. Misma lógica
+     * que en el mapa: aspa visible cuando hay filtro activo para que el usuario
+     * pueda limpiarlo de un toque.
+     */
+    private fun actualizarChipCiudad(ciudad: String?) {
+        val chip = binding.chipListaCiudad
+        if (ciudad.isNullOrBlank()) {
+            chip.text = getString(R.string.mapa_chip_ciudad)
+            chip.isCloseIconVisible = false
+            chip.isChipIconVisible = true
+        } else {
+            chip.text = getString(R.string.mapa_chip_ciudad_seleccionada, ciudad)
+            chip.isCloseIconVisible = true
+            chip.isChipIconVisible = false
         }
     }
 

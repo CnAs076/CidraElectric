@@ -20,7 +20,11 @@ android {
 
     defaultConfig {
         applicationId = "es.imovil.cidraelectric"
-        minSdk = 21
+        // Mínimo Android 8.0 (Oreo) por requisito del enunciado: "API 26 y
+        // posteriores". Subir el `minSdk` también nos deja usar APIs de
+        // notificaciones, AdaptiveIcon y vector drawables modernos sin
+        // necesidad de comprobaciones `Build.VERSION.SDK_INT`.
+        minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
@@ -29,6 +33,14 @@ android {
 
         val apiKey = localProperties.getProperty("API_KEY") ?: ""
         buildConfigField("String", "OPEN_CHARGE_MAP_API_KEY", "\"$apiKey\"")
+
+        // La app solo se traduce a castellano e inglés. Le decimos al
+        // empaquetador que descarte los recursos del resto de idiomas que
+        // arrastren las librerías de AndroidX/Google Play (reduce el tamaño
+        // del APK varios cientos de KB) y, además, fuerza que el sistema
+        // resuelva siempre a uno de los dos locales soportados sin caer en
+        // strings que no hemos traducido.
+        resourceConfigurations += listOf("es", "en")
     }
 
     buildTypes {
@@ -80,8 +92,36 @@ dependencies {
     implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.play.services.maps)
     implementation(libs.play.services.location)
+    implementation(libs.androidx.datastore.preferences)
 
+    // ---- Pruebas unitarias locales (src/test) ----
+    // Se ejecutan en la JVM de desarrollo, sin emulador. Junit + Mockito para
+    // los mocks, kotlinx-coroutines-test para arrancar dispatchers de prueba
+    // (necesario porque nuestros ViewModel/Repository usan corrutinas) y
+    // arch-core-testing para que los `LiveData` sean síncronos en las
+    // aserciones (`InstantTaskExecutorRule`).
     testImplementation(libs.junit)
+    testImplementation(libs.mockito.core)
+    testImplementation(libs.mockito.kotlin)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.arch.core.testing)
+
+    // ---- Pruebas instrumentadas (src/androidTest) ----
+    // Necesitan dispositivo o emulador. Incluye Espresso + Barista para tests
+    // de UI, Room-testing para abrir bases de datos en memoria desde el DAO,
+    // y Mockito-android para mocks que cuelgan de clases de Android.
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.espresso.contrib)
+    androidTestImplementation(libs.barista) {
+        // Barista trae una versión vieja de Kotlin stdlib que entra en
+        // conflicto con la del proyecto; la excluimos para que use la nuestra.
+        exclude(group = "org.jetbrains.kotlin")
+    }
+    androidTestImplementation(libs.androidx.room.testing)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.mockito.android)
+    androidTestImplementation(libs.mockito.kotlin)
 }
