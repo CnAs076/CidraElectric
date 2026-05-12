@@ -136,11 +136,136 @@ es.imovil.cidraelectric
 
 ---
 
-## 3. Diagrama de clases principales
+## 3. Arquitectura por capas (modelo recomendado)
 
-El siguiente diagrama (Mermaid) resume las relaciones entre las clases más
-importantes. Las flechas con `..>` indican *uso / dependencia*; las flechas
-sólidas `-->` indican *referencia almacenada*.
+La práctica de *Arquitectura* recomienda organizar la aplicación en cuatro
+capas con jerarquía estricta: **Vistas → ViewModel → Repositorio →
+Fuentes de datos** (modelo local y/o fuente remota). La regla principal
+es que **cada clase solo mantiene referencias a clases de la capa
+inmediatamente inferior**; no se permiten cortocircuitos (por ejemplo,
+una vista que llame directamente al repositorio, o un ViewModel que
+acceda directamente a Retrofit).
+
+El diagrama siguiente reorganiza las clases de CidraElectric siguiendo
+exactamente ese formato. Los colores marcan la capa a la que pertenece
+cada clase:
+
+```mermaid
+flowchart TB
+    classDef vista fill:#bfe5b4,stroke:#2f6b27,color:#000
+    classDef vm fill:#bcd1ec,stroke:#1f4a78,color:#000
+    classDef repo fill:#f1c084,stroke:#9c5817,color:#000
+    classDef datos fill:#d4d4d4,stroke:#555,color:#000
+    classDef app fill:#fff5b0,stroke:#7a6300,color:#000
+
+    subgraph COMP ["COMPOSICION Y CICLO DE VIDA"]
+        APP[CidraElectricApp]:::app
+    end
+
+    subgraph VISTAS ["VISTAS (Activities y Fragments)"]
+        direction LR
+        MA[MainActivity + NavHost]:::vista
+        LF[ListaPuntosFragment]:::vista
+        DF[DetallePuntoFragment]:::vista
+        MF[MapaPuntosFragment]:::vista
+        FBS[FiltrosBottomSheet]:::vista
+        CBS[ConectoresBottomSheet]:::vista
+        ACE[AcercaDeFragment]:::vista
+        PA[PuntosAdapter]:::vista
+    end
+
+    subgraph VMS ["VIEWMODELS (estado de la UI)"]
+        direction LR
+        PVM[PuntosViewModel]:::vm
+        DVM[DetallePuntoViewModel]:::vm
+    end
+
+    subgraph REPO ["REPOSITORIO (SSOT del catalogo)"]
+        R[PuntosRepository]:::repo
+    end
+
+    subgraph FUENTES ["FUENTES DE DATOS"]
+        direction LR
+        ROOM[("Modelo local - Room<br/>CidraDatabase y PuntosDao")]:::datos
+        DS[("Modelo local - DataStore<br/>PreferenciasUsuario")]:::datos
+        API[("Fuente remota - Retrofit<br/>OpenChargeMapService")]:::datos
+        NM[NetworkMonitor]:::datos
+    end
+
+    APP -.->|construye singletons| R
+    APP -.->|construye singletons| DS
+    APP -.->|construye singletons| NM
+    APP -.->|construye singletons| ROOM
+
+    MA --> PVM
+    LF --> PVM
+    LF --> PA
+    DF --> PVM
+    DF --> DVM
+    MF --> PVM
+    FBS --> PVM
+    CBS --> PVM
+
+    PVM --> R
+    DVM --> R
+
+    R --> ROOM
+    R --> API
+    R --> DS
+
+    PVM -. salto justificado .-> DS
+    PVM -. salto justificado .-> NM
+```
+
+**Leyenda de flechas**
+
+| Estilo | Significado |
+|---|---|
+| `-->` (línea sólida) | Dependencia que respeta la jerarquía (la clase apunta a otra de la capa inmediatamente inferior). |
+| `-. salto justificado .->` (línea discontinua) | Dependencia que salta una capa. Solo aparece dos veces en la app y ambas están documentadas en `docs/DECISIONES.md`. |
+| `-.->\|construye singletons\|` desde `CidraElectricApp` | Inyección desde la *raíz de composición* (la `Application`) hacia los singletons que crea en `onCreate`. No es una "dependencia de capa" sino el *cableado* inicial; se dibuja punteado para distinguirlo del flujo de datos normal. |
+
+### 3.1 Cumplimiento de la regla "solo capa inmediatamente inferior"
+
+Todo el flujo principal de datos de la app respeta la jerarquía sin
+excepciones:
+
+- Cualquier Fragment / `MainActivity` solo conoce a `PuntosViewModel` o
+  `DetallePuntoViewModel`. **No tienen acceso al repositorio**: si una
+  vista necesita un dato, lo pide al ViewModel.
+- Los ViewModels solo conocen a `PuntosRepository`. **No tienen acceso
+  directo a Room, ni a Retrofit, ni a `OpenChargeMapService`**.
+- El repositorio es la única clase que orquesta las fuentes de datos.
+
+Los dos casos en los que el ViewModel toca una clase de la capa de
+fuentes de datos directamente son deliberados y están justificados en
+`docs/DECISIONES.md`:
+
+1. **`PuntosViewModel` → `PreferenciasUsuario`** (DataStore). El
+   ViewModel necesita persistir y restaurar los filtros y la búsqueda
+   activa entre procesos. Modelarlo "puramente" obligaría a duplicar
+   estado en el repositorio (que no tiene nada que decir sobre filtros
+   de UI: son del dominio de presentación, no del catálogo). La solución
+   de la práctica para estados como tema o idioma usa el mismo atajo
+   (`AppCompatDelegate` lee SharedPreferences/DataStore directamente).
+2. **`PuntosViewModel` → `NetworkMonitor`**. La sección 3 de la práctica
+   de *Acceso a red* recomienda que el ViewModel sea quien decida si
+   tiene sentido lanzar la petición. `NetworkMonitor` es un wrapper
+   *stateless* del `ConnectivityManager` del sistema, no expone datos
+   propios del dominio, así que no aporta nada hacerle pasar antes por
+   el repositorio: sería un mero *passthrough*.
+
+Ambos saltos quedan **marcados explícitamente** en el diagrama con la
+flecha discontinua etiquetada "salto justificado", para que el revisor
+pueda verlos a golpe de vista. El resto de la app es estrictamente de
+"una capa a la siguiente".
+
+### 3.2 Diagrama de clases detallado
+
+Una vez asentada la organización por capas, este segundo diagrama añade
+los detalles de cada clase (atributos, métodos públicos relevantes y
+relaciones finas). Las flechas con `..>` indican *uso / dependencia
+puntual*; las flechas sólidas `-->` indican *referencia almacenada*.
 
 ```mermaid
 classDiagram
@@ -305,66 +430,9 @@ classDiagram
     PuntosAdapter ..> PuntoRecarga
 ```
 
-> El diagrama no muestra todos los modelos auxiliares (`AddressInfo`,
-> `Connection`, `StatusType`, `OperatorInfo`, `MediaItem`,
-> `ConnectionType`) que componen `PuntoRecarga` para no recargar la figura;
-> se documentan en la sección 5.
-
-### 3.1 Esquema de capas (resumen visual)
-
-```mermaid
-flowchart TB
-    subgraph UI [Capa de presentación]
-        MA[MainActivity]
-        LF[ListaPuntosFragment]
-        DF[DetallePuntoFragment]
-        MF[MapaPuntosFragment]
-        FBS[FiltrosBottomSheet]
-        CBS[ConectoresBottomSheet]
-        ACE[AcercaDeFragment]
-        PA[PuntosAdapter]
-    end
-
-    subgraph VM [Capa de ViewModel]
-        PVM[PuntosViewModel]
-        DVM[DetallePuntoViewModel]
-        PVMF[PuntosViewModelFactory]
-        DVMF[DetallePuntoViewModelFactory]
-    end
-
-    subgraph DATA [Capa de datos]
-        REPO[PuntosRepository]
-        PREF[PreferenciasUsuario]
-        NM[NetworkMonitor]
-    end
-
-    subgraph SOURCES [Fuentes externas]
-        API[OpenChargeMap API]
-        ROOM[("Room: CidraDatabase")]
-        DS[("DataStore Preferences")]
-    end
-
-    MA --> PVM
-    LF --> PVM
-    LF --> PA
-    DF --> PVM
-    DF --> DVM
-    MF --> PVM
-    FBS --> PVM
-    CBS --> PVM
-
-    PVMF --> PVM
-    DVMF --> DVM
-
-    PVM --> REPO
-    PVM --> PREF
-    PVM --> NM
-    DVM --> REPO
-
-    REPO --> API
-    REPO --> ROOM
-    REPO --> PREF
-```
+> Los modelos auxiliares (`AddressInfo`, `Connection`, `StatusType`,
+> `OperatorInfo`, `MediaItem`, `ConnectionType`) que componen
+> `PuntoRecarga` se documentan en la sección 5 para no recargar la figura.
 
 ---
 
