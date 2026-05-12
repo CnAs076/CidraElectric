@@ -19,9 +19,23 @@ import es.imovil.cidraelectric.ui.util.ChargingUi
 import es.imovil.cidraelectric.ui.util.OperatorLogos
 import java.util.Locale
 
+/**
+ * Adaptador de la lista de puntos de recarga.
+ *
+ * Sigue el patrón de comunicación "vista → ViewHolder → Adapter → Fragment"
+ * descrito en la práctica de Arquitectura MVVM (figura 7): el
+ * [ViewHolder] expone lambdas que reciben **la posición** del ítem y es el
+ * adaptador quien resuelve esa posición al objeto del modelo mediante
+ * [getItem]. De este modo el ViewHolder no necesita conocer el tipo del
+ * modelo y la cadena de responsabilidades queda bien separada.
+ *
+ * Si la posición no es válida (por ejemplo, el clic llega después de un
+ * `submitList` que ya quitó el ítem), `bindingAdapterPosition` devuelve
+ * `RecyclerView.NO_POSITION` y la lambda no se propaga al fragment.
+ */
 class PuntosAdapter(
-    private val onPuntoClick: (PuntoRecarga) -> Unit,
-    private val onFavoriteClick: (PuntoRecarga) -> Unit,
+    private val onPuntoSelected: (PuntoRecarga) -> Unit,
+    private val onFavoriteToggled: (PuntoRecarga) -> Unit,
 ) : ListAdapter<PuntoRecarga, PuntosAdapter.ViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -30,7 +44,11 @@ class PuntosAdapter(
             parent,
             false,
         )
-        return ViewHolder(binding, onPuntoClick, onFavoriteClick)
+        return ViewHolder(
+            binding = binding,
+            onItemClicked = { pos -> onPuntoSelected(getItem(pos)) },
+            onFavoriteClicked = { pos -> onFavoriteToggled(getItem(pos)) },
+        )
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -39,9 +57,23 @@ class PuntosAdapter(
 
     class ViewHolder(
         private val binding: ItemPuntoRecargaBinding,
-        private val onPuntoClick: (PuntoRecarga) -> Unit,
-        private val onFavoriteClick: (PuntoRecarga) -> Unit,
+        onItemClicked: (Int) -> Unit,
+        onFavoriteClicked: (Int) -> Unit,
     ) : RecyclerView.ViewHolder(binding.root) {
+
+        init {
+            // Instalamos los listeners una sola vez en construcción (no en
+            // cada `bind`), pasando la posición al adaptador. Comprobamos
+            // `NO_POSITION` para no propagar clics durante transiciones.
+            binding.root.setOnClickListener {
+                val pos = bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) onItemClicked(pos)
+            }
+            binding.buttonFavorito.setOnClickListener {
+                val pos = bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) onFavoriteClicked(pos)
+            }
+        }
 
         fun bind(punto: PuntoRecarga) {
             val ctx = binding.root.context
@@ -145,9 +177,6 @@ class PuntosAdapter(
                     ContextCompat.getColor(ctx, android.R.color.darker_gray),
                 )
             }
-
-            binding.root.setOnClickListener { onPuntoClick(punto) }
-            binding.buttonFavorito.setOnClickListener { onFavoriteClick(punto) }
         }
     }
 

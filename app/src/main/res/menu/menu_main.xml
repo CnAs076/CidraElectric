@@ -7,6 +7,19 @@
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="ifRoom|collapseActionView" />
     <!--
+      "Refresh" es complementario del swipe-to-refresh: la práctica de
+      "Acceso a red" recomienda exponer también una acción en la toolbar
+      para los usuarios que prefieren un botón explícito y para tablets,
+      donde el área de scroll queda lejos del borde de la pantalla.
+      Sólo es visible en pantallas con datos de red (lista y mapa).
+    -->
+    <item
+        android:id="@+id/action_refresh"
+        android:icon="@drawable/ic_action_refresh"
+        android:title="@string/action_refresh"
+        android:visible="false"
+        app:showAsAction="ifRoom" />
+    <!--
       "Mapa" sólo se muestra en tablet (la activity decide la visibilidad
       según `R.bool.is_tablet` y la destino actual de Navigation). En móvil
       el acceso al mapa sigue siendo el FAB del fragment de lista, que es lo

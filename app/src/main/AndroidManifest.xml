@@ -3,6 +3,13 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!--
+      ACCESS_NETWORK_STATE permite consultar el `ConnectivityManager` para
+      saber si hay red antes de lanzar peticiones HTTP. Lo usa
+      `NetworkMonitor.hayConexion()` y evita esperar al timeout cuando el
+      dispositivo está offline.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application

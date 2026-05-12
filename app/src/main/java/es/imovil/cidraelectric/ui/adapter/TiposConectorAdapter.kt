@@ -30,7 +30,10 @@ class TiposConectorAdapter(
     fun reemplazarSeleccion(nueva: Set<Int>) {
         seleccionActual.clear()
         seleccionActual.addAll(nueva)
-        notifyItemRangeChanged(0, itemCount)
+        // Si la lista está vacía no hace falta notificar nada; además evita
+        // pasar `itemCount = 0` que algunas versiones de RecyclerView avisan
+        // como rango "no útil".
+        if (itemCount > 0) notifyItemRangeChanged(0, itemCount)
         onCambioSeleccion(seleccionActual.toSet())
     }
 
@@ -68,7 +71,17 @@ class TiposConectorAdapter(
 
         private fun alternar(id: Int) {
             if (id in seleccionActual) seleccionActual.remove(id) else seleccionActual.add(id)
-            notifyItemChanged(adapterPosition)
+            // Usamos `bindingAdapterPosition` (sustituto recomendado de
+            // `adapterPosition` desde RecyclerView 1.2). Si el ViewHolder ya
+            // está reciclado o pendiente de re-bind, su posición será
+            // `NO_POSITION`; en ese caso evitamos `notifyItemChanged` para
+            // no lanzar un cambio sobre una posición inválida — la próxima
+            // vez que el sistema rebindee la fila, leerá `seleccionActual`
+            // y mostrará el estado correcto.
+            val pos = bindingAdapterPosition
+            if (pos != RecyclerView.NO_POSITION) {
+                notifyItemChanged(pos)
+            }
             onCambioSeleccion(seleccionActual.toSet())
         }
     }

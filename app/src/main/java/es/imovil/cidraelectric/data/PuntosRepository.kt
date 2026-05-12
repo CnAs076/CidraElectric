@@ -11,6 +11,11 @@ import es.imovil.cidraelectric.model.TipoConectorOpcion
 import es.imovil.cidraelectric.network.OpenChargeMapService
 import es.imovil.cidraelectric.state.ApiResult
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * Capa de datos. Encapsula el acceso a la API de OpenChargeMap, el cacheado en
@@ -26,14 +31,44 @@ import java.util.Locale
 class PuntosRepository(
     private val openChargeMapService: OpenChargeMapService,
     private val puntosDao: PuntosDao,
+    private val preferencias: PreferenciasUsuario,
 ) {
 
     /**
      * Caché en memoria de la última lista enriquecida (con conexiones, operador,
-     * fotos, etc.). Room solo guarda metadatos para búsqueda offline; los detalles
-     * que pinta la UI viven aquí mientras dura el proceso.
+     * fotos, etc.) expuesta como [MutableStateFlow] privado.
+     *
+     * Room solo guarda metadatos para búsqueda offline; los detalles que pinta
+     * la UI viven aquí mientras dura el proceso. Convertirlo en flujo nos da
+     * dos ventajas:
+     * - El ViewModel del detalle puede observar cambios reactivos con
+     *   `switchMap` sobre el id seleccionado, en línea con el patrón
+     *   enseñado en la práctica de arquitectura MVVM.
+     * - El estado interno sigue siendo lectura barata: dentro del repositorio
+     *   las funciones que necesitan un snapshot (catálogo de ciudades, tipos
+     *   de conector, ordenar tras un favorito...) leen `cacheCompleta`
+     *   directamente como antes.
      */
-    private var cacheCompleta: List<PuntoRecarga> = emptyList()
+    private val _cacheCompleta = MutableStateFlow<List<PuntoRecarga>>(emptyList())
+
+    /** Snapshot síncrono del estado interno; equivalente al antiguo `cacheCompleta`. */
+    private val cacheCompleta: List<PuntoRecarga>
+        get() = _cacheCompleta.value
+
+    /** Flujo público de la caché completa por si una capa superior quiere observarla. */
+    val puntosFlow: Flow<List<PuntoRecarga>> = _cacheCompleta.asStateFlow()
+
+    /**
+     * Flujo del punto identificado por [id] dentro de la caché. Emite `null`
+     * cuando el id no aparece (típicamente porque la caché aún no se ha
+     * poblado o el punto ya no está). Lo usa `DetallePuntoViewModel` con
+     * `switchMap` para mantener la vista de detalle sincronizada con la
+     * caché (p. ej. al marcar como favorito).
+     */
+    fun observarPuntoPorId(id: Int): Flow<PuntoRecarga?> =
+        _cacheCompleta
+            .map { lista -> lista.firstOrNull { it.id == id } }
+            .distinctUntilChanged()
 
     suspend fun actualizarPuntosDesdeRed(boundingBox: String?): ApiResult<List<PuntoRecarga>> {
         val key = BuildConfig.OPEN_CHARGE_MAP_API_KEY
@@ -49,9 +84,12 @@ class PuntosRepository(
                 maxResults = 1000,
             )
             val puntosFiltradosAsturias = puntos.filter(::cumpleAsturiasSeguro)
-            val idsFavoritos = puntosDao.getFavoriteIds().toSet()
+            // Los favoritos viven en DataStore, no en Room: los leemos aparte
+            // y los cruzamos con la lista para construir el `isFavorite` del
+            // modelo de dominio.
+            val idsFavoritos = preferencias.getFavoritos()
             val entidades =
-                puntosFiltradosAsturias.mapNotNull { it.toEntityOrNull(idsFavoritos.contains(it.id)) }
+                puntosFiltradosAsturias.mapNotNull { it.toEntityOrNull() }
             puntosDao.replaceAll(entidades)
             val conFlags = puntosFiltradosAsturias.map { p ->
                 val urls = p.urlsDesdePrimerMediaItem()
@@ -62,7 +100,7 @@ class PuntosRepository(
                 )
             }
             val resultado = ordenarParaMostrar(conFlags)
-            cacheCompleta = resultado
+            _cacheCompleta.value = resultado
             ApiResult.Success(resultado)
         } catch (e: Exception) {
             ApiResult.Error(e)
@@ -192,19 +230,24 @@ class PuntosRepository(
     }
 
     suspend fun toggleFavorite(id: Int, isFavorite: Boolean) {
-        puntosDao.updateFavorite(id, isFavorite)
+        // Persistimos en DataStore (no en Room) para que el cambio sobreviva
+        // a procesos de baja memoria y, sobre todo, a migraciones destructivas
+        // de la base de datos local.
+        preferencias.setFavorito(id, isFavorite)
         // Reordenamos la caché en el sitio para que cualquier consumidor que
         // la lea (puntoPorId, búsquedas con cercanía activa, snapshots) vea
         // ya el favorito en su nueva posición sin depender de que más tarde
-        // se aplique `ordenarParaMostrar`.
-        cacheCompleta = ordenarParaMostrar(
+        // se aplique `ordenarParaMostrar`. Como `_cacheCompleta` es un
+        // StateFlow, la asignación de un nuevo valor notifica además a los
+        // observadores reactivos (p. ej. el flujo del detalle).
+        _cacheCompleta.value = ordenarParaMostrar(
             cacheCompleta.map { p ->
                 if (p.id == id) p.copy(isFavorite = isFavorite) else p
             },
         )
     }
 
-    /** Mismo criterio que [PuntosDao.getPuntos] para reordenar tras un favorito en memoria. */
+    /** Orden canónico para la UI: favoritos primero, después alfabético y por id. */
     fun ordenarParaMostrar(puntos: List<PuntoRecarga>): List<PuntoRecarga> =
         puntos.sortedWith(comparadorUi())
 
@@ -244,7 +287,7 @@ class PuntosRepository(
         return postcode.startsWith("33") || provincia.contains("astur", ignoreCase = true)
     }
 
-    private fun PuntoRecarga.toEntityOrNull(isFavorite: Boolean): PuntoRecargaEntity? {
+    private fun PuntoRecarga.toEntityOrNull(): PuntoRecargaEntity? {
         val info = addressInfo ?: return null
         val urls = urlsDesdePrimerMediaItem()
         return PuntoRecargaEntity(
@@ -254,7 +297,6 @@ class PuntosRepository(
             town = info.town,
             latitude = info.latitude,
             longitude = info.longitude,
-            isFavorite = isFavorite,
             thumbnailUrl = urls.thumbnail,
             fullImageUrl = urls.full,
         )

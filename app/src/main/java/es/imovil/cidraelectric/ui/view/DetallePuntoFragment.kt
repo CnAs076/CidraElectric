@@ -14,6 +14,7 @@ import androidx.core.widget.ImageViewCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import coil.load
 import com.google.android.material.color.MaterialColors
@@ -28,6 +29,8 @@ import es.imovil.cidraelectric.state.AppUIState
 import es.imovil.cidraelectric.ui.adapter.PuntosAdapter
 import es.imovil.cidraelectric.ui.util.ChargingUi
 import es.imovil.cidraelectric.ui.util.OperatorLogos
+import es.imovil.cidraelectric.ui.viewmodel.DetallePuntoViewModel
+import es.imovil.cidraelectric.ui.viewmodel.DetallePuntoViewModelFactory
 import es.imovil.cidraelectric.ui.viewmodel.PuntosViewModel
 import es.imovil.cidraelectric.ui.viewmodel.PuntosViewModelFactory
 import java.util.Locale
@@ -37,9 +40,26 @@ class DetallePuntoFragment : Fragment() {
     private var _binding: FragmentDetallePuntoBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: PuntosViewModel by activityViewModels {
+    /**
+     * ViewModel compartido con el resto de pantallas. Lo conservamos por dos
+     * motivos: dispara un `refreshPuntos()` si todavía no hay datos en caché
+     * (caso de "process death" reabriendo directamente el detalle) y nos da
+     * acceso al `uiState` global por si queremos mostrar errores de red.
+     */
+    private val viewModelCompartido: PuntosViewModel by activityViewModels {
         val app = requireActivity().application as CidraElectricApp
-        PuntosViewModelFactory(app.puntosRepository, app.preferenciasUsuario)
+        PuntosViewModelFactory(app.puntosRepository, app.preferenciasUsuario, app.networkMonitor)
+    }
+
+    /**
+     * ViewModel propio del detalle. Aplica el patrón
+     * `MutableLiveData<Int> + switchMap` descrito en la práctica de
+     * Arquitectura MVVM: cada vez que cambia el id seleccionado se observa
+     * un nuevo flujo del repositorio sin reinstalar observadores en la vista.
+     */
+    private val detalleViewModel: DetallePuntoViewModel by viewModels {
+        val app = requireActivity().application as CidraElectricApp
+        DetallePuntoViewModelFactory(app.puntosRepository)
     }
 
     private val puntoId: Int by lazy { requireArguments().getInt(ARG_PUNTO_ID) }
@@ -72,20 +92,28 @@ class DetallePuntoFragment : Fragment() {
             }
         }
 
-        viewModel.uiState.observe(viewLifecycleOwner) { state ->
-            if (state is AppUIState.Success) {
-                viewModel.puntoPorId(puntoId)?.let { mostrarPunto(it) } ?: mostrarNoEncontrado()
+        // Indicamos al `DetallePuntoViewModel` qué punto queremos observar.
+        // El propio ViewModel se encarga de transformar ese id en un
+        // `LiveData<PuntoRecarga?>` mediante `switchMap`.
+        detalleViewModel.seleccionar(puntoId)
+
+        detalleViewModel.puntoSeleccionado.observe(viewLifecycleOwner) { punto ->
+            if (punto != null) {
+                mostrarPunto(punto)
+            } else if (viewModelCompartido.uiState.value is AppUIState.Success) {
+                // Sólo afirmamos "no encontrado" si ya tenemos lista cargada;
+                // si la caché aún está vacía dejamos la UI en blanco a la
+                // espera del primer fetch (mejor que parpadear el error).
+                mostrarNoEncontrado()
             }
         }
-        sincronizarVista()
-    }
 
-    private fun sincronizarVista() {
-        val punto = viewModel.puntoPorId(puntoId)
-        if (punto != null) {
-            mostrarPunto(punto)
-        } else {
-            mostrarNoEncontrado()
+        // Red de seguridad para "process death": si reabrimos directamente el
+        // detalle (deep link, recreación), puede que aún no haya datos en
+        // memoria. Disparamos un refresh para que el flujo emita en cuanto
+        // el repositorio termine de cargar.
+        if (viewModelCompartido.uiState.value !is AppUIState.Success) {
+            viewModelCompartido.refreshPuntos()
         }
     }
 

@@ -78,6 +78,35 @@ class PreferenciasUsuario(context: Context) {
         }
     }
 
+    // ---- Favoritos ----
+    //
+    // Conservamos el conjunto de IDs marcados como favorito **fuera de Room**.
+    // Decisión deliberada: Room actúa como caché de la API (los puntos vienen
+    // y van con cada refresh), mientras que los favoritos son un dato propio
+    // del usuario. Si en el futuro subimos la versión de la base de datos y
+    // se dispara `fallbackToDestructiveMigration`, el usuario no perderá su
+    // selección porque vive aquí en DataStore.
+
+    /**
+     * Devuelve los IDs marcados como favoritos por el usuario.
+     */
+    suspend fun getFavoritos(): Set<Int> {
+        val raw = leer(KEY_FAVORITOS).orEmpty()
+        return raw.mapNotNull { it.toIntOrNull() }.toSet()
+    }
+
+    /**
+     * Marca o desmarca un punto como favorito. Idempotente: marcar dos veces
+     * deja el conjunto igual.
+     */
+    suspend fun setFavorito(id: Int, esFavorito: Boolean) {
+        dataStore.edit { prefs ->
+            val actuales = prefs[KEY_FAVORITOS].orEmpty().toMutableSet()
+            if (esFavorito) actuales.add(id.toString()) else actuales.remove(id.toString())
+            prefs[KEY_FAVORITOS] = actuales
+        }
+    }
+
     // ---- Estado del mapa ----
 
     /**
@@ -139,6 +168,7 @@ class PreferenciasUsuario(context: Context) {
         val KEY_SOLO_OPERATIVOS = booleanPreferencesKey("filtro_solo_operativos")
         val KEY_SOLO_FAVORITOS = booleanPreferencesKey("filtro_solo_favoritos")
         val KEY_TIPOS_CONECTOR = stringSetPreferencesKey("filtro_tipos_conector")
+        val KEY_FAVORITOS = stringSetPreferencesKey("favoritos_ids")
         val KEY_CAM_LAT = doublePreferencesKey("camara_lat")
         val KEY_CAM_LNG = doublePreferencesKey("camara_lng")
         val KEY_CAM_ZOOM = floatPreferencesKey("camara_zoom")

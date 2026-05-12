@@ -7,6 +7,7 @@ import es.imovil.cidraelectric.model.AddressInfo
 import es.imovil.cidraelectric.model.Connection
 import es.imovil.cidraelectric.model.PuntoRecarga
 import es.imovil.cidraelectric.model.StatusType
+import es.imovil.cidraelectric.network.NetworkMonitor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -41,6 +42,7 @@ class PuntosViewModelTest {
 
     private lateinit var repository: PuntosRepository
     private lateinit var preferencias: PreferenciasUsuario
+    private lateinit var networkMonitor: NetworkMonitor
     private lateinit var viewModel: PuntosViewModel
 
     @Before
@@ -53,6 +55,7 @@ class PuntosViewModelTest {
 
         repository = mock()
         preferencias = mock()
+        networkMonitor = mock()
         // El bloque init del ViewModel restaura todas las preferencias; le
         // damos respuestas por defecto coherentes (todo desactivado, sin
         // ciudad ni query) para no contaminar las pruebas con estado guardado.
@@ -63,8 +66,12 @@ class PuntosViewModelTest {
         whenever(preferencias.getSoloOperativos()).thenReturn(false)
         whenever(preferencias.getSoloFavoritos()).thenReturn(false)
         whenever(preferencias.getTiposConector()).thenReturn(emptySet())
+        // Por defecto asumimos que hay conexión; los tests que prueben el
+        // camino offline pueden sobrescribirlo con
+        // `whenever(networkMonitor.hayConexion()).thenReturn(false)`.
+        whenever(networkMonitor.hayConexion()).thenReturn(true)
 
-        viewModel = PuntosViewModel(repository, preferencias)
+        viewModel = PuntosViewModel(repository, preferencias, networkMonitor)
     }
 
     @After

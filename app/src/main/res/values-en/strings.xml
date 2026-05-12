@@ -96,6 +96,8 @@
     <string name="punto_titulo_fallback">Station %1$d</string>
     <string name="punto_sin_direccion">No address</string>
     <string name="error_carga_puntos">Could not load charging points</string>
+    <string name="error_sin_conexion">No internet connection. Check your network and try again.</string>
+    <string name="action_refresh">Refresh</string>
 
     <string name="connector_type_fallback">Type %1$d</string>
     <string name="connector_type_unknown_named">Standard plug (ID %1$d)</string>

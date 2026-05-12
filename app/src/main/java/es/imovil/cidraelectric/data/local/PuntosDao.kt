@@ -24,10 +24,7 @@ interface PuntosDao {
     @Query("SELECT COUNT(*) FROM puntos_recarga")
     suspend fun count(): Int
 
-    @Query("SELECT id FROM puntos_recarga WHERE isFavorite = 1")
-    suspend fun getFavoriteIds(): List<Int>
-
-    @Query("SELECT * FROM puntos_recarga ORDER BY isFavorite DESC, title ASC")
+    @Query("SELECT * FROM puntos_recarga ORDER BY title ASC")
     suspend fun getPuntos(): List<PuntoRecargaEntity>
 
     /**
@@ -45,7 +42,4 @@ interface PuntosDao {
         """,
     )
     suspend fun buscarIdsLibre(pattern: String): List<Int>
-
-    @Query("UPDATE puntos_recarga SET isFavorite = :isFav WHERE id = :puntoId")
-    suspend fun updateFavorite(puntoId: Int, isFav: Boolean)
 }

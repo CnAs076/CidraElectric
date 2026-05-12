@@ -27,6 +27,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var puntosViewModel: PuntosViewModel
     private var searchMenuItem: MenuItem? = null
     private var mapaMenuItem: MenuItem? = null
+    private var refreshMenuItem: MenuItem? = null
     private var ocultarBuscador = false
     /**
      * `true` cuando el dispositivo cumple el qualifier `sw600dp` (tablet).
@@ -51,7 +52,7 @@ class MainActivity : AppCompatActivity() {
         val app = application as CidraElectricApp
         puntosViewModel = ViewModelProvider(
             this,
-            PuntosViewModelFactory(app.puntosRepository, app.preferenciasUsuario),
+            PuntosViewModelFactory(app.puntosRepository, app.preferenciasUsuario, app.networkMonitor),
         )[PuntosViewModel::class.java]
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
@@ -91,6 +92,12 @@ class MainActivity : AppCompatActivity() {
         // invisible.
         mapaMenuItem?.isVisible = esTablet && destination.id == R.id.listaPuntosFragment
 
+        // "Refresh" sólo tiene sentido en pantallas que muestran datos de
+        // red (la lista y el mapa). En el detalle y en "Acerca de" no hay
+        // nada que recargar.
+        refreshMenuItem?.isVisible = destination.id == R.id.listaPuntosFragment ||
+            destination.id == R.id.mapaPuntosFragment
+
         val item = searchMenuItem ?: return@OnDestinationChangedListener
 
         if (ocultarBuscador) {
@@ -124,6 +131,13 @@ class MainActivity : AppCompatActivity() {
         // también en el listener de destino.
         mapaMenuItem = menu.findItem(R.id.action_mapa).also { item ->
             item.isVisible = esTablet && destinoActualId == R.id.listaPuntosFragment
+        }
+
+        // Visibilidad inicial de "Refresh": misma lógica que en
+        // `destinoListener` (sólo en pantallas con datos de red).
+        refreshMenuItem = menu.findItem(R.id.action_refresh).also { item ->
+            item.isVisible = destinoActualId == R.id.listaPuntosFragment ||
+                destinoActualId == R.id.mapaPuntosFragment
         }
         val view = searchItem.actionView as SearchView
         view.queryHint = getString(R.string.mapa_busqueda_hint)
@@ -190,6 +204,10 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.action_mapa -> {
                 navegarAlMapa()
+                true
+            }
+            R.id.action_refresh -> {
+                puntosViewModel.refreshPuntos()
                 true
             }
             else -> super.onOptionsItemSelected(item)

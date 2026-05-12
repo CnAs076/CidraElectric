@@ -106,23 +106,17 @@ class PuntosDaoTest {
     }
 
     // ------------------------------------------------------------------
-    // Favoritos.
+    // Orden de lectura.
     // ------------------------------------------------------------------
+    //
+    // Nota: los favoritos ya **no** se guardan en Room (viven en DataStore
+    // a través de `PreferenciasUsuario`). El DAO solo garantiza el orden
+    // alfabético por título; la prioridad de favoritos se aplica más arriba,
+    // en `PuntosRepository.ordenarParaMostrar`, y se prueba en los tests
+    // unitarios del repositorio/ViewModel.
 
     @Test
-    fun updateFavorite_marca_y_desmarca_el_punto() = runBlocking {
-        dao.insertAll(listOf(entidad(1, "POI"), entidad(2, "Otro")))
-        assertTrue(dao.getFavoriteIds().isEmpty())
-
-        dao.updateFavorite(1, true)
-        assertEquals(listOf(1), dao.getFavoriteIds())
-
-        dao.updateFavorite(1, false)
-        assertTrue(dao.getFavoriteIds().isEmpty())
-    }
-
-    @Test
-    fun getPuntos_ordena_favoritos_primero_y_luego_alfabeticamente() = runBlocking {
+    fun getPuntos_ordena_alfabeticamente_por_titulo() = runBlocking {
         dao.insertAll(
             listOf(
                 entidad(1, "Zaragoza"),
@@ -130,13 +124,10 @@ class PuntosDaoTest {
                 entidad(3, "Oviedo"),
             ),
         )
-        dao.updateFavorite(3, true)
 
         val puntos = dao.getPuntos()
 
-        // Esperamos: el favorito (Oviedo) primero, después los no-favoritos
-        // ordenados alfabéticamente (Avilés, Zaragoza).
-        assertEquals(listOf("Oviedo", "Avilés", "Zaragoza"), puntos.map { it.title })
+        assertEquals(listOf("Avilés", "Oviedo", "Zaragoza"), puntos.map { it.title })
     }
 
     // ------------------------------------------------------------------

@@ -28,7 +28,7 @@ class ConectoresBottomSheet : BottomSheetDialogFragment() {
 
     private val viewModel: PuntosViewModel by activityViewModels {
         val app = requireActivity().application as CidraElectricApp
-        PuntosViewModelFactory(app.puntosRepository, app.preferenciasUsuario)
+        PuntosViewModelFactory(app.puntosRepository, app.preferenciasUsuario, app.networkMonitor)
     }
 
     private lateinit var adapter: TiposConectorAdapter

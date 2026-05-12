@@ -60,6 +60,16 @@ android {
         viewBinding = true
         buildConfig = true
     }
+
+    // Carpeta donde Room volcará el esquema de la base de datos (un JSON por
+    // versión). La práctica de persistencia recomienda activar `exportSchema`
+    // para que Room valide migraciones; aunque usemos
+    // `fallbackToDestructiveMigration` (la BD es caché de API), tener el
+    // esquema versionado nos permite detectar cambios involuntarios en
+    // revisión de código.
+    ksp {
+        arg("room.schemaLocation", "$projectDir/schemas")
+    }
 }
 
 kotlin {
@@ -103,6 +113,11 @@ dependencies {
     // y en pantallas estrechas alterna entre ellos con un deslizado. Es la
     // forma canónica que recomienda Google para "list-detail layout" en tablet.
     implementation(libs.androidx.slidingpanelayout)
+    // Declaración explícita de RecyclerView 1.3.2 (la versión transitiva
+    // arrastraba 1.1.0). Necesario para usar `bindingAdapterPosition` y
+    // `absoluteAdapterPosition` (API estable desde 1.2). Documentado en
+    // `docs/LIBRERIAS.md` como dependencia directa.
+    implementation(libs.androidx.recyclerview)
 
     // ---- Pruebas unitarias locales (src/test) ----
     // Se ejecutan en la JVM de desarrollo, sin emulador. Junit + Mockito para

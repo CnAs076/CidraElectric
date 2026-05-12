@@ -11,6 +11,7 @@ import es.imovil.cidraelectric.data.PuntosRepository
 import es.imovil.cidraelectric.model.CiudadNormalizer
 import es.imovil.cidraelectric.model.PuntoRecarga
 import es.imovil.cidraelectric.model.TipoConectorOpcion
+import es.imovil.cidraelectric.network.NetworkMonitor
 import es.imovil.cidraelectric.state.ApiResult
 import es.imovil.cidraelectric.state.AppUIState
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +38,7 @@ import kotlinx.coroutines.withContext
 class PuntosViewModel(
     private val repository: PuntosRepository,
     private val preferencias: PreferenciasUsuario,
+    private val networkMonitor: NetworkMonitor,
 ) : ViewModel() {
 
     private val _uiState = MutableLiveData<AppUIState<List<PuntoRecarga>>>()
@@ -163,6 +165,19 @@ class PuntosViewModel(
 
     fun refreshPuntos() {
         viewModelScope.launch {
+            // Comprobación de conectividad previa a la llamada de red. Si no
+            // hay red, ahorramos el timeout de Retrofit y damos al usuario un
+            // mensaje específico ("sin conexión") en lugar de uno genérico.
+            // Es la implementación del `isOnline()` que pide la práctica de
+            // acceso a red, aplicada a nuestro flujo con `ConnectivityManager`.
+            if (!networkMonitor.hayConexion()) {
+                _uiState.value = AppUIState.Error(
+                    message = "no_internet",
+                    cause = null,
+                    motivo = AppUIState.Error.Motivo.SIN_CONEXION,
+                )
+                return@launch
+            }
             _uiState.value = AppUIState.Loading
             val result = withContext(Dispatchers.IO) {
                 repository.actualizarPuntosDesdeRed(ASTURIAS_BOUNDING_BOX)
@@ -176,6 +191,7 @@ class PuntosViewModel(
                     // `R.string.error_carga_puntos` traducido al locale activo.
                     message = result.exception.message.orEmpty(),
                     cause = result.exception,
+                    motivo = AppUIState.Error.Motivo.GENERICO,
                 )
                 is ApiResult.Loading -> AppUIState.Loading
             }
@@ -458,12 +474,13 @@ class PuntosViewModel(
 class PuntosViewModelFactory(
     private val repository: PuntosRepository,
     private val preferencias: PreferenciasUsuario,
+    private val networkMonitor: NetworkMonitor,
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(PuntosViewModel::class.java)) {
-            return PuntosViewModel(repository, preferencias) as T
+            return PuntosViewModel(repository, preferencias, networkMonitor) as T
         }
         throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
     }

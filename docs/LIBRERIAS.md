@@ -67,6 +67,7 @@ enunciado de la asignatura).
 | Librería | Versión | Por qué la usamos | Licencia |
 |---|---|---|---|
 | `androidx.slidingpanelayout:slidingpanelayout` | 1.2.0 | Contenedor responsive lista/detalle. En tablet (≥ 600dp) muestra los dos paneles a la vez (master-detail), y en móvil alterna entre ellos con un deslizado. Es la solución canónica que recomienda Google desde 2021 para esta UX. | Apache 2.0 |
+| `androidx.recyclerview:recyclerview` | 1.3.2 | Declarada explícitamente para fijar una versión moderna (≥ 1.2 ofrece `bindingAdapterPosition` y `absoluteAdapterPosition`, sustitutos del `adapterPosition` deprecado). Sin la declaración, otras librerías la arrastraban transitivamente en 1.1.0. | Apache 2.0 |
 
 ## 8. Pruebas
 

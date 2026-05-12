@@ -38,7 +38,7 @@ class ListaPuntosFragment : Fragment() {
 
     private val viewModel: PuntosViewModel by activityViewModels {
         val app = requireActivity().application as CidraElectricApp
-        PuntosViewModelFactory(app.puntosRepository, app.preferenciasUsuario)
+        PuntosViewModelFactory(app.puntosRepository, app.preferenciasUsuario, app.networkMonitor)
     }
 
     private var fusedClient: FusedLocationProviderClient? = null
@@ -79,8 +79,8 @@ class ListaPuntosFragment : Fragment() {
 
     private val adapter: PuntosAdapter by lazy {
         PuntosAdapter(
-            onPuntoClick = { punto -> abrirDetallePunto(punto) },
-            onFavoriteClick = { punto ->
+            onPuntoSelected = { punto -> abrirDetallePunto(punto) },
+            onFavoriteToggled = { punto ->
                 viewModel.toggleFavorite(punto.id, punto.isFavorite)
             },
         )
@@ -152,7 +152,12 @@ class ListaPuntosFragment : Fragment() {
                 is AppUIState.Error -> {
                     binding.swipeRefresh.isRefreshing = false
                     submitListaFiltradaConScroll(emptyList())
-                    val mensaje = state.message.ifBlank { getString(R.string.error_carga_puntos) }
+                    val mensaje = when (state.motivo) {
+                        AppUIState.Error.Motivo.SIN_CONEXION ->
+                            getString(R.string.error_sin_conexion)
+                        AppUIState.Error.Motivo.GENERICO ->
+                            state.message.ifBlank { getString(R.string.error_carga_puntos) }
+                    }
                     Snackbar.make(binding.root, mensaje, Snackbar.LENGTH_LONG).show()
                 }
             }
