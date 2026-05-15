@@ -13,14 +13,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Pruebas instrumentadas de [PuntosDao]. Necesitan emulador o dispositivo
- * porque Room genera código que depende del runtime de Android (SQLite).
- *
- * Usamos una base de datos `inMemoryDatabaseBuilder` para que los tests sean
- * deterministas, rápidos y no ensucien el almacenamiento del dispositivo.
- * Cada test arranca con la base vacía gracias a [Before]/[After].
- */
 @RunWith(AndroidJUnit4::class)
 class PuntosDaoTest {
 
@@ -31,9 +23,6 @@ class PuntosDaoTest {
     fun crearBaseEnMemoria() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         db = Room.inMemoryDatabaseBuilder(ctx, CidraDatabase::class.java)
-            // Permitimos consultas en el hilo principal solo en tests para no
-            // tener que envolver cada llamada en `runBlocking`. En producción
-            // jamás haríamos esto.
             .allowMainThreadQueries()
             .build()
         dao = db.puntosDao()
@@ -44,12 +33,8 @@ class PuntosDaoTest {
         db.close()
     }
 
-    // ------------------------------------------------------------------
-    // Inserción y conteo.
-    // ------------------------------------------------------------------
-
     @Test
-    fun replaceAll_sobrescribe_el_contenido_completo() = runBlocking {
+    fun testReplaceAllSobrescribeContenido() = runBlocking {
         dao.insertAll(listOf(entidad(1, "Old"), entidad(2, "Stale")))
         assertEquals(2, dao.count())
 
@@ -60,12 +45,8 @@ class PuntosDaoTest {
         assertEquals(10, tras.first().id)
     }
 
-    // ------------------------------------------------------------------
-    // Búsqueda libre con LIKE COLLATE NOCASE.
-    // ------------------------------------------------------------------
-
     @Test
-    fun buscarIdsLibre_devuelve_coincidencias_en_titulo_direccion_o_pueblo() = runBlocking {
+    fun testBuscarIdsLibreCoincidencias() = runBlocking {
         dao.insertAll(
             listOf(
                 entidad(1, "Iberdrola Avilés Centro", town = "Avilés"),
@@ -81,14 +62,12 @@ class PuntosDaoTest {
 
         val ids = dao.buscarIdsLibre("%aviles%")
 
-        // Esperamos que aparezca el POI con town="Avilés" (id 1) y el de
-        // Llanera (id 3) cuya `addressLine1` también contiene "Avilés".
         assertTrue(ids.containsAll(listOf(1, 3)))
         assertFalse(ids.contains(2))
     }
 
     @Test
-    fun buscarIdsLibre_es_insensible_a_mayusculas_gracias_a_COLLATE_NOCASE() = runBlocking {
+    fun testBuscarIdsLibreInsensibleMayusculas() = runBlocking {
         dao.insertAll(listOf(entidad(1, "GIJÓN Norte", town = "GIJÓN")))
 
         val ids = dao.buscarIdsLibre("%gijón%")
@@ -97,7 +76,7 @@ class PuntosDaoTest {
     }
 
     @Test
-    fun buscarIdsLibre_devuelve_lista_vacia_cuando_no_hay_coincidencias() = runBlocking {
+    fun testBuscarIdsLibreDevuelveVacio() = runBlocking {
         dao.insertAll(listOf(entidad(1, "Iberdrola Oviedo", town = "Oviedo")))
 
         val ids = dao.buscarIdsLibre("%nada%")
@@ -105,18 +84,8 @@ class PuntosDaoTest {
         assertTrue(ids.isEmpty())
     }
 
-    // ------------------------------------------------------------------
-    // Orden de lectura.
-    // ------------------------------------------------------------------
-    //
-    // Nota: los favoritos ya **no** se guardan en Room (viven en DataStore
-    // a través de `PreferenciasUsuario`). El DAO solo garantiza el orden
-    // alfabético por título; la prioridad de favoritos se aplica más arriba,
-    // en `PuntosRepository.ordenarParaMostrar`, y se prueba en los tests
-    // unitarios del repositorio/ViewModel.
-
     @Test
-    fun getPuntos_ordena_alfabeticamente_por_titulo() = runBlocking {
+    fun testGetPuntosOrdenaAlfabeticamente() = runBlocking {
         dao.insertAll(
             listOf(
                 entidad(1, "Zaragoza"),
@@ -129,10 +98,6 @@ class PuntosDaoTest {
 
         assertEquals(listOf("Avilés", "Oviedo", "Zaragoza"), puntos.map { it.title })
     }
-
-    // ------------------------------------------------------------------
-    // Helper de construcción.
-    // ------------------------------------------------------------------
 
     private fun entidad(
         id: Int,

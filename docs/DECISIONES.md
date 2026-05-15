@@ -1,103 +1,24 @@
-# Decisiones de diseño
+# Decisiones técnicas
 
-Este documento recoge las decisiones de arquitectura y diseño que se apartan
-del patrón "literal" enseñado en las prácticas de la asignatura. Cada entrada
-explica el contexto, la alternativa de la práctica, la decisión tomada y por
-qué.
+Algunas decisiones que se apartan un poco de los ejemplos de la práctica.
 
-El objetivo no es defender que la práctica esté mal: las prácticas son guías
-pedagógicas que enseñan un patrón con un ejemplo mínimo. Cuando ese patrón se
-encuentra con un dominio real más rico (catálogo remoto con filtros, cachés,
-favoritos persistentes, mapa, tablet...) hay decisiones que admiten varias
-implementaciones igualmente válidas.
+## D1. Room como caché, StateFlow como SSOT
 
-## D1. Room como caché, no como SSOT reactiva
+El DAO no devuelve Flow sino suspend fun con listas. La SSOT reactiva está en `PuntosRepository._cacheCompleta` (StateFlow).
 
-**Patrón de la práctica.** El DAO devuelve `Flow<...>` para que toda
-modificación en la base de datos llegue automáticamente a la UI:
+Por qué: el modelo de dominio tiene más campos que la entidad Room (conexiones, operador, fotos). Room solo guarda lo mínimo para búsqueda offline. Además, todas las escrituras son por bloques (replaceAll), no hay updates individuales, así que StateFlow en memoria es suficiente.
 
-```kotlin
-@Query("SELECT name FROM course_table")
-fun getNames(): Flow<List<String>>
-```
+## D2. DB sin singleton con doble-check
 
-**Decisión.** Nuestro `PuntosDao` usa `suspend fun … : List<…>` y la
-SSOT reactiva la mantiene `PuntosRepository._cacheCompleta`
-(`MutableStateFlow<List<PuntoRecarga>>`). La caché Room se reemplaza
-íntegramente con `replaceAll(...)` tras cada `actualizarPuntosDesdeRed`.
+La DB se construye una sola vez en CidraElectricApp.onCreate y se guarda en una propiedad lateinit. No hace falta synchronized porque Application.onCreate solo se ejecuta una vez.
 
-**Justificación.**
+## D3. Favoritos en DataStore
 
-1. El modelo de dominio `PuntoRecarga` es **más rico** que la entidad Room
-   `PuntoRecargaEntity`: incluye `connections`, `operatorInfo`, `statusType`,
-   `mediaItems` y URLs derivadas. La entidad solo guarda los campos
-   necesarios para que la búsqueda offline (`LIKE`) funcione sin red. No se
-   puede reconstruir el modelo de dominio desde la entidad sin perder
-   información, así que exponer un `Flow<List<PuntoRecargaEntity>>` desde el
-   DAO no encajaría con lo que la UI necesita pintar.
-2. Las modificaciones de Room en esta app son **siempre por bloques**
-   (`replaceAll`), no inserts/updates individuales. La reactividad por
-   `Flow` aporta valor cuando hay varios escritores concurrentes; aquí solo
-   hay uno, así que un `StateFlow` en memoria es suficiente.
-3. `_cacheCompleta` ofrece la **misma garantía** que pediría la práctica: es
-   observable, expone un flujo (`puntosFlow`) y otro flujo derivado por id
-   (`observarPuntoPorId`) que el `DetallePuntoViewModel` consume con
-   `switchMap`, alineándose con la sección 14 de la práctica.
+Los favoritos están en DataStore en lugar de Room porque Room usa fallbackToDestructiveMigration(). Si añadimos columnas en el futuro, Room borrará la caché (aceptable) pero NO debería borrar los favoritos del usuario (inaceptable).
 
-## D2. Singleton de la base de datos sin `getInstance() + synchronized`
+## D4. FAB navega al mapa
 
-**Patrón de la práctica.**
-
-```kotlin
-private var INSTANCE: CourseDatabase? = null
-fun getInstance(context: Context): CourseDatabase? {
-    if (INSTANCE == null) {
-        synchronized(CourseDatabase::class) {
-            INSTANCE = Room.databaseBuilder(...).build()
-        }
-    }
-    return INSTANCE!!
-}
-```
-
-**Decisión.** `CidraDatabase.build(context)` simplemente construye la
-instancia y no protege el doble-check. Quien la consume es `CidraElectricApp`,
-que la guarda en una propiedad `lateinit` poblada **una sola vez** en
-`onCreate`.
-
-**Justificación.** `Application.onCreate` se ejecuta exactamente una vez por
-proceso antes de cualquier `Activity`, así que la unicidad ya está
-garantizada por el ciclo de vida de Android. El doble-check de la práctica
-solo es necesario si la base de datos pudiera construirse desde varios sitios
-distintos en concurrencia, lo que no ocurre aquí. Queda documentado en un
-comentario del `companion object`.
-
-## D3. Favoritos en DataStore, no en Room
-
-**Patrón de la práctica.** La práctica no aborda explícitamente este punto, pero
-sí presupone que cualquier dato del usuario vivirá en Room junto con el resto del
-modelo.
-
-**Decisión.** El conjunto de IDs favoritos vive en `PreferenciasUsuario`
-(DataStore), no en la entidad Room. Room marca la base de datos con
-`fallbackToDestructiveMigration()`, así que sería peligroso meter datos
-propiedad del usuario en ella.
-
-**Justificación.** Room en esta app actúa como **caché de la API**: cada
-arranque la rellenamos desde OpenChargeMap. Si en una futura versión
-añadimos columnas a `PuntoRecargaEntity`, la migración destructiva limpiará
-la caché — algo aceptable porque se recupera con un fetch. Pero perdería
-**los favoritos del usuario**, que son datos propios e irrecuperables.
-Moviendo los favoritos a DataStore desacoplamos su vida útil de la del
-esquema Room.
-
-Adicionalmente, `exportSchema = true` y la carpeta `app/schemas/` quedan
-configuradas para que Room valide migraciones automáticas.
-
-## D4. FAB para "Mapa", no para crear entidades
-
-**Patrón de la práctica.** El FAB de `MainActivity` abre un fragmento
-`NewCourseFragment` desde el que el usuario crea una asignatura nueva.
+En la práctica el FAB crea entidades nuevas. Aquí lo uso para ir al mapa porque esta app solo consume datos (no crea puntos de recarga).
 
 **Decisión.** La app no tiene operaciones de escritura por parte del
 usuario; es de **consulta** sobre el catálogo público de OpenChargeMap. El

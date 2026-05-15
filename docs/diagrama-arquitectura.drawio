@@ -1,0 +1,229 @@
+<mxfile host="65bd71144e">
+  <diagram name="Arquitectura" id="arquitectura-cidra">
+    <mxGraphModel dx="1422" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TÍTULO -->
+        <mxCell id="titulo" value="Figura X — Arquitectura de CidraElectric con las clases involucradas" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ========== VISTAS (verde) ========== -->
+        <mxCell id="vista_detalle" value="DetallePuntoFragment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bfe5b4;strokeColor=#2f6b27;fontSize=13;fontStyle=1;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="280" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="vista_detalle_obs" value="Observer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2f6b27;strokeColor=#1a4118;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="130" width="240" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="vista_detalle_sel" value="seleccionar(puntoId)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2f6b27;strokeColor=#1a4118;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="175" width="240" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vista_lista" value="ListaPuntosFragment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bfe5b4;strokeColor=#2f6b27;fontSize=13;fontStyle=1;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="400" y="80" width="280" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="vista_lista_obs" value="Observer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2f6b27;strokeColor=#1a4118;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="420" y="130" width="240" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="vista_lista_adapter" value="PuntosAdapter" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2f6b27;strokeColor=#1a4118;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="420" y="175" width="240" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vista_mapa" value="MapaPuntosFragment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bfe5b4;strokeColor=#2f6b27;fontSize=13;fontStyle=1;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="760" y="80" width="280" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="vista_mapa_obs" value="Observer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2f6b27;strokeColor=#1a4118;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="780" y="130" width="240" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="vista_mapa_loc" value="actualizarUbicacionUsuario(loc)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2f6b27;strokeColor=#1a4118;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="780" y="175" width="240" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ========== VIEWMODELS (azul) ========== -->
+        <mxCell id="vm_detalle" value="DetallePuntoViewModel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bcd1ec;strokeColor=#1f4a78;fontSize=13;fontStyle=1;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="280" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="vm_detalle_ldp" value="LiveData&lt;PuntoRecarga?&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1f4a78;strokeColor=#143350;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="390" width="240" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="vm_detalle_mlid" value="MutableLiveData&lt;Int&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1f4a78;strokeColor=#143350;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="435" width="240" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vm_puntos" value="PuntosViewModel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bcd1ec;strokeColor=#1f4a78;fontSize=13;fontStyle=1;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="400" y="340" width="640" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="vm_puntos_uistate" value="LiveData&lt;AppUIState&lt;List&lt;PuntoRecarga&gt;&gt;&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1f4a78;strokeColor=#143350;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="420" y="390" width="600" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="vm_puntos_visibles" value="LiveData&lt;List&lt;PuntoRecarga&gt;&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1f4a78;strokeColor=#143350;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="420" y="435" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ========== REPOSITORIO (naranja) ========== -->
+        <mxCell id="repo" value="PuntosRepository" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1c084;strokeColor=#9c5817;fontSize=13;fontStyle=1;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="240" y="600" width="640" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="repo_flowlist" value="Flow&lt;List&lt;PuntoRecarga&gt;&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9c5817;strokeColor=#6e3d10;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="260" y="650" width="280" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="repo_flowpunto" value="Flow&lt;PuntoRecarga?&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9c5817;strokeColor=#6e3d10;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="580" y="650" width="280" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ========== FUENTES DE DATOS (gris) ========== -->
+        <mxCell id="db" value="CidraDatabase" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d4d4d4;strokeColor=#555555;fontSize=13;fontStyle=1;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="840" width="440" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="db_dao" value="PuntosDao" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#666666;strokeColor=#333333;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="890" width="180" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="db_entity" value="PuntoRecargaEntity" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#666666;strokeColor=#333333;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="280" y="890" width="180" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="db_cyl" value="DB" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#888888;strokeColor=#444444;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="220" y="950" width="80" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="api" value="OpenChargeMapService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d4d4d4;strokeColor=#555555;fontSize=13;fontStyle=1;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="600" y="840" width="440" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="api_method" value="getPuntosRecarga(...)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#666666;strokeColor=#333333;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="890" width="400" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="api_cloud" value="API OCM" style="shape=cloud;whiteSpace=wrap;html=1;fillColor=#888888;strokeColor=#444444;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="760" y="950" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ========== NAVEGACIÓN (verde sólido) ========== -->
+        <!-- Lista → Detalle -->
+        <mxCell id="nav_lista_detalle" style="endArrow=classic;html=1;rounded=0;strokeColor=#2EA049;strokeWidth=2.5;exitX=0;exitY=0.25;exitDx=0;exitDy=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="vista_lista" target="vista_detalle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Lista → Mapa -->
+        <mxCell id="nav_lista_mapa" style="endArrow=classic;html=1;rounded=0;strokeColor=#2EA049;strokeWidth=2.5;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="vista_lista" target="vista_mapa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Detalle → Mapa (curva por arriba) -->
+        <mxCell id="nav_detalle_mapa" style="endArrow=classic;html=1;rounded=0;strokeColor=#2EA049;strokeWidth=2.5;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="vista_detalle" target="vista_mapa">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="55" />
+              <mxPoint x="900" y="55" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <!-- Mapa → Detalle (curva por arriba, más alta) -->
+        <mxCell id="nav_mapa_detalle" style="endArrow=classic;html=1;rounded=0;strokeColor=#2EA049;strokeWidth=2.5;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="vista_mapa" target="vista_detalle">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="35" />
+              <mxPoint x="180" y="35" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ========== ACCIONES SOBRE DATOS (rojo sólido) ========== -->
+        <!-- Lista → PVM -->
+        <mxCell id="act_lista_pvm" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.15;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="vista_lista" target="vm_puntos">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Mapa → PVM -->
+        <mxCell id="act_mapa_pvm" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;exitX=0.65;exitY=1;exitDx=0;exitDy=0;entryX=0.85;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="vista_mapa" target="vm_puntos">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- seleccionar(puntoId) → MutableLiveData<Int> -->
+        <mxCell id="act_detalle_dvm" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="vista_detalle_sel" target="vm_detalle_mlid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- PVM → Repo -->
+        <mxCell id="act_pvm_repo" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.65;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="vm_puntos" target="repo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- DVM → Repo -->
+        <mxCell id="act_dvm_repo" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;exitX=0.65;exitY=1;exitDx=0;exitDy=0;entryX=0.15;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="vm_detalle" target="repo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Repo → DB -->
+        <mxCell id="act_repo_db" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.6;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="repo" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Repo → API -->
+        <mxCell id="act_repo_api" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.4;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="repo" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ========== FLUJO DE DATOS (rojo discontinuo) ========== -->
+        <!-- API → Repo -->
+        <mxCell id="flow_api_repo" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;dashed=1;dashPattern=8 4;exitX=0.4;exitY=0;exitDx=0;exitDy=0;entryX=0.8;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="api" target="repo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- DB → Repo -->
+        <mxCell id="flow_db_repo" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;dashed=1;dashPattern=8 4;exitX=0.6;exitY=0;exitDx=0;exitDy=0;entryX=0.2;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="db" target="repo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Repo → PVM -->
+        <mxCell id="flow_repo_pvm" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;dashed=1;dashPattern=8 4;exitX=0.65;exitY=0;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="repo" target="vm_puntos">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Repo → DVM -->
+        <mxCell id="flow_repo_dvm" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;dashed=1;dashPattern=8 4;exitX=0.15;exitY=0;exitDx=0;exitDy=0;entryX=0.65;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="repo" target="vm_detalle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- PVM → Lista -->
+        <mxCell id="flow_pvm_lista" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;dashed=1;dashPattern=8 4;exitX=0.15;exitY=0;exitDx=0;exitDy=0;entryX=0.65;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="vm_puntos" target="vista_lista">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- PVM → Mapa -->
+        <mxCell id="flow_pvm_mapa" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;dashed=1;dashPattern=8 4;exitX=0.85;exitY=0;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="vm_puntos" target="vista_mapa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- LiveData<PuntoRecarga?> → Observer -->
+        <mxCell id="flow_dvm_detalle" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;dashed=1;dashPattern=8 4;exitX=0.7;exitY=0;exitDx=0;exitDy=0;entryX=0.7;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="vm_detalle_ldp" target="vista_detalle_obs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ========== LEYENDA ========== -->
+        <mxCell id="leg_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="80" width="260" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_title" value="Leyenda" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="90" width="260" height="20" as="geometry" />
+        </mxCell>
+        <!-- Verde sólido -->
+        <mxCell id="leg_a1" style="endArrow=classic;html=1;rounded=0;strokeColor=#2EA049;strokeWidth=2.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1115" y="135" as="sourcePoint" />
+            <mxPoint x="1160" y="135" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="leg_l1" value="Acciones de navegación" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="125" width="180" height="20" as="geometry" />
+        </mxCell>
+        <!-- Rojo sólido -->
+        <mxCell id="leg_a2" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1115" y="175" as="sourcePoint" />
+            <mxPoint x="1160" y="175" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="leg_l2" value="Acciones sobre datos" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="165" width="180" height="20" as="geometry" />
+        </mxCell>
+        <!-- Rojo discontinuo -->
+        <mxCell id="leg_a3" style="endArrow=classic;html=1;rounded=0;strokeColor=#D02020;strokeWidth=2.5;dashed=1;dashPattern=8 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1115" y="215" as="sourcePoint" />
+            <mxPoint x="1160" y="215" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="leg_l3" value="Flujo de datos" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="205" width="180" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,87 +1,34 @@
-# Memoria de arquitectura — CidraElectric
+# CidraElectric - Memoria
 
-> Aplicación Android (Kotlin) para localizar puntos de recarga de vehículo
-> eléctrico en el Principado de Asturias. Práctica final de la asignatura
-> *Informática Móvil*.
+App Android para localizar puntos de recarga de vehículo eléctrico en Asturias.
 
----
+## Resumen
 
-## 1. Resumen ejecutivo
+La aplicación consume OpenChargeMap API v3 y muestra los puntos en lista y mapa. Usa MVVM con Retrofit, Room y DataStore. Integra las prácticas de persistencia, red, arquitectura y gráficos.
 
-CidraElectric es una app que consume la API pública de
-[OpenChargeMap](https://openchargemap.org/) v3 para mostrar los puntos de
-recarga de Asturias en dos vistas complementarias —lista y mapa— y permite
-al usuario buscarlos, filtrarlos, marcarlos como favoritos y consultar su
-detalle. Está construida siguiendo el patrón **MVVM** (Model — View —
-ViewModel) recomendado por la guía de la asignatura, con una capa de datos
-que combina **red** (Retrofit + Moshi), **caché local** (Room) y
-**preferencias persistentes** (DataStore). Los cuatro pilares que las
-prácticas de la asignatura enseñan por separado —Persistencia, Acceso a
-Red, Arquitectura MVVM y Gráficos / Animaciones— quedan integrados en una
-misma aplicación.
-
-Por tamaño la app es modesta (≈ 31 ficheros Kotlin, un solo módulo Gradle),
-pero está pensada para que cada componente tenga **una responsabilidad
-clara** y para que la separación entre capas sea visible en el árbol de
-paquetes y comprobable con tests unitarios e instrumentados.
-
-### 1.1 Características principales
-
-- Catálogo de puntos de Asturias filtrado en origen (CP 33, excluyendo
-  León y Cantabria aunque la *bounding box* las roce).
-- Lista con búsqueda libre (`SearchView` global en la *toolbar*), chips de
-  filtros rápidos y un *bottom sheet* de filtros avanzados.
-- Mapa de Google Maps con marcadores agrupados por estado y *info window*
-  enlazada al detalle.
-- Persistencia completa entre procesos: todos los filtros, la búsqueda
-  activa, la cámara del mapa, el tema y los favoritos sobreviven a
-  *process death*.
-- Internacionalización (es / en) con selector dentro de la app.
-- Adaptación a tablet con `SlidingPaneLayout` (lista a la izquierda,
-  detalle a la derecha).
-- Modo claro / oscuro / sistema.
-- Pantalla "Acerca de".
+Características:
+- Puntos de recarga de Asturias (CP 33)
+- Búsqueda y filtros (tipo conector, potencia, estado, favoritos)
+- Mapa con marcadores
+- Persistencia de filtros, búsqueda y tema
+- Idiomas: español e inglés
+- Tema claro/oscuro
+- Soporte tablet con panel dual
 
 ---
 
-## 2. Visión arquitectónica
+## Arquitectura
 
-### 2.1 MVVM con tres capas
+MVVM con tres capas: View (fragments), ViewModel (estado UI + lógica) y Repository (datos).
 
-La aplicación implementa el patrón MVVM exactamente como lo describe la
-práctica de *Arquitectura*: la vista pide al *ViewModel*, el *ViewModel*
-pide al *Repositorio*, y nadie de la capa de datos conoce la existencia de
-la vista. El flujo de datos es unidireccional (UDF).
+Vista observa el ViewModel mediante LiveData, el ViewModel pide datos al Repository, y el Repository maneja Retrofit, Room y DataStore.
 
 ```
-+--------------------+        observa         +--------------------+
-|        View        | <--------------------- |     ViewModel      |
-| (Activity/Fragment)|                        |  (UI logic & state)|
-+--------------------+   eventos  / acciones  +--------------------+
-                              -------------->         |
-                                                      |  llama
-                                                      v
-                                            +--------------------+
-                                            |     Repository     |
-                                            |  (datos: SSOT)     |
-                                            +--------------------+
-                                              |        |       |
-                                       Retrofit       Room    DataStore
-                                       (red)        (cache)   (prefs)
+View → observa → ViewModel → llama → Repository
+                                         ├─ Retrofit (red)
+                                         ├─ Room (cache)
+                                         └─ DataStore (prefs)
 ```
-
-- **View** (`MainActivity` y los `Fragment`s en `ui/view/`). Solo se
-  encarga de *renderizar* el estado que recibe del ViewModel y de
-  propagarle eventos del usuario. No tiene lógica de negocio ni acceso
-  directo a Room o a Retrofit.
-- **ViewModel** (`PuntosViewModel`, `DetallePuntoViewModel`). Mantiene el
-  estado de la UI (`LiveData<AppUIState<…>>`, `LiveData<List<PuntoRecarga>>`,
-  flags de filtros, etc.), aplica la lógica de presentación
-  (búsqueda + filtros) y orquesta las llamadas al repositorio en su
-  `viewModelScope`.
-- **Repository** (`PuntosRepository`). Única puerta de entrada a los datos.
-  Encapsula la decisión de "ir a red, ir a caché o leer DataStore" y expone
-  flujos / *suspend functions* tipados con `ApiResult`.
 
 ### 2.2 Mapa de paquetes
 

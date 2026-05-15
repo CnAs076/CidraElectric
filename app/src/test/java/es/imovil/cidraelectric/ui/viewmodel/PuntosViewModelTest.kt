@@ -24,16 +24,6 @@ import org.junit.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
-/**
- * Pruebas unitarias del [PuntosViewModel] centradas en [PuntosViewModel.aplicarFiltrosUi],
- * que es la función que implementa la "capa de filtrado" del enunciado.
- *
- * Mockeamos [PuntosRepository] y [PreferenciasUsuario] con Mockito-Kotlin
- * porque ambas son clases finales y necesitamos respuestas suspend
- * deterministas. Usamos [InstantTaskExecutorRule] para que las
- * `LiveData.setValue` que dispara el `init` del VM se procesen sin tener que
- * lanzar el `MainLooper` de Android.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PuntosViewModelTest {
 
@@ -47,18 +37,11 @@ class PuntosViewModelTest {
 
     @Before
     fun setUp() = runTest {
-        // viewModelScope.launch usa Dispatchers.Main por defecto. En un test
-        // local no hay Looper de Android, así que lo sustituimos por un
-        // dispatcher de prueba `Unconfined` que ejecuta las corrutinas de
-        // forma inmediata, simplificando las aserciones.
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
         repository = mock()
         preferencias = mock()
         networkMonitor = mock()
-        // El bloque init del ViewModel restaura todas las preferencias; le
-        // damos respuestas por defecto coherentes (todo desactivado, sin
-        // ciudad ni query) para no contaminar las pruebas con estado guardado.
         whenever(preferencias.getQueryBusqueda()).thenReturn("")
         whenever(preferencias.getCiudad()).thenReturn(null)
         whenever(preferencias.getOrdenarPorCercania()).thenReturn(false)
@@ -66,9 +49,6 @@ class PuntosViewModelTest {
         whenever(preferencias.getSoloOperativos()).thenReturn(false)
         whenever(preferencias.getSoloFavoritos()).thenReturn(false)
         whenever(preferencias.getTiposConector()).thenReturn(emptySet())
-        // Por defecto asumimos que hay conexión; los tests que prueben el
-        // camino offline pueden sobrescribirlo con
-        // `whenever(networkMonitor.hayConexion()).thenReturn(false)`.
         whenever(networkMonitor.hayConexion()).thenReturn(true)
 
         viewModel = PuntosViewModel(repository, preferencias, networkMonitor)
@@ -79,12 +59,8 @@ class PuntosViewModelTest {
         Dispatchers.resetMain()
     }
 
-    // ------------------------------------------------------------------
-    // aplicarFiltrosUi: filtros UI sobre un conjunto ya buscado.
-    // ------------------------------------------------------------------
-
     @Test
-    fun `sin filtros activos devuelve el conjunto sin tocar`() {
+    fun testSinFiltrosDevuelveConjuntoCompleto() {
         val puntos = listOf(puntoOperativo(id = 1), puntoOperativo(id = 2))
 
         val resultado = viewModel.aplicarFiltrosUi(
@@ -99,7 +75,7 @@ class PuntosViewModelTest {
     }
 
     @Test
-    fun `tiposSeleccionados deja solo puntos con al menos un conector valido`() {
+    fun testTiposSeleccionadosFiltranConectores() {
         val type2 = puntoOperativo(id = 1, tiposConector = listOf(25))
         val ccs = puntoOperativo(id = 2, tiposConector = listOf(33))
         val schuko = puntoOperativo(id = 3, tiposConector = listOf(28))
@@ -112,12 +88,11 @@ class PuntosViewModelTest {
             soloFavoritos = false,
         )
 
-        // Esperamos los puntos con Type 2 (25) y CCS (33), no el Schuko (28).
         assertEquals(listOf(type2, ccs), resultado)
     }
 
     @Test
-    fun `cargaRapida exige al menos un conector con potencia mayor o igual a 50 kW`() {
+    fun testCargaRapidaFiltraPorPotencia() {
         val lento = puntoOperativo(id = 1, potenciasKw = listOf(7.4, 22.0))
         val rapido = puntoOperativo(id = 2, potenciasKw = listOf(50.0))
         val ultraRapido = puntoOperativo(id = 3, potenciasKw = listOf(150.0))
@@ -135,7 +110,7 @@ class PuntosViewModelTest {
     }
 
     @Test
-    fun `soloOperativos descarta puntos en mantenimiento o estado desconocido`() {
+    fun testSoloOperativosDescartaMantenimiento() {
         val operativo = puntoOperativo(id = 1)
         val enMantenimiento = puntoConEstado(id = 2, isOperational = false, statusId = 100)
         val desconocido = puntoConEstado(id = 3, isOperational = null, statusId = 0)
@@ -152,9 +127,7 @@ class PuntosViewModelTest {
     }
 
     @Test
-    fun `soloOperativos acepta el id 75 en uso aunque isOperational sea null`() {
-        // OpenChargeMap a veces marca id=75 ("In Use") sin rellenar el booleano.
-        // El VM debe tratarlo como "vivo" para no perder POIs por metadatos pobres.
+    fun testSoloOperativosAceptaId75() {
         val enUso = puntoConEstado(id = 1, isOperational = null, statusId = 75)
 
         val resultado = viewModel.aplicarFiltrosUi(
@@ -169,7 +142,7 @@ class PuntosViewModelTest {
     }
 
     @Test
-    fun `soloFavoritos deja solo los puntos marcados con estrella`() {
+    fun testSoloFavoritosFiltraCorrectamente() {
         val favorito = puntoOperativo(id = 1).copy(isFavorite = true)
         val noFavorito = puntoOperativo(id = 2).copy(isFavorite = false)
 
@@ -186,22 +159,21 @@ class PuntosViewModelTest {
     }
 
     @Test
-    fun `los filtros se combinan en pipeline (tipo carga estado favoritos)`() {
-        // Un favorito Type 2 a 22 kW operativo: cae por carga rápida.
+    fun testFiltrosCombinados() {
         val favoritoLento = puntoOperativo(
             id = 1,
             tiposConector = listOf(25),
             potenciasKw = listOf(22.0),
         ).copy(isFavorite = true)
 
-        // Un favorito CCS a 150 kW operativo: pasa todos los filtros.
+
         val favoritoRapido = puntoOperativo(
             id = 2,
             tiposConector = listOf(33),
             potenciasKw = listOf(150.0),
         ).copy(isFavorite = true)
 
-        // Un CCS a 150 kW operativo pero NO favorito: cae por favoritos.
+
         val rapidoNoFavorito = puntoOperativo(
             id = 3,
             tiposConector = listOf(33),
@@ -218,10 +190,6 @@ class PuntosViewModelTest {
 
         assertEquals(listOf(favoritoRapido), resultado)
     }
-
-    // ------------------------------------------------------------------
-    // Helpers de construcción de POIs para los tests.
-    // ------------------------------------------------------------------
 
     private fun puntoOperativo(
         id: Int,
