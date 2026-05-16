@@ -52,6 +52,17 @@ object ChargingUi {
         else -> R.color.power_tier_ultra
     }
 
+    /**
+     * Formatea la potencia máxima con el icono de rayo y unidad kW.
+     * Usa el string resource potencia_no_especificada si la potencia es null.
+     */
+    fun formatPower(context: Context, maxKw: Double?): String {
+        val rayo = context.getString(R.string.icono_rayo) + " "
+        return maxKw?.let {
+            rayo + String.format(java.util.Locale.getDefault(), "%.1f kW", it)
+        } ?: (rayo + context.getString(R.string.potencia_no_especificada))
+    }
+
     data class EstadoCargaVisual(val texto: String, @ColorRes val colorRes: Int)
 
     /**

@@ -80,7 +80,7 @@ class PuntosAdapter(
             binding.imageMiniatura.tag = punto.id
             // Prioridad: foto del sitio (thumbnail en lista) -> logo operador.
             val urlFotoSitio = punto.thumbnailUrl?.takeIf { it.isNotBlank() }
-            val logoRes = PuntosAdapter.getOperatorLogo(punto.operatorInfo?.title)
+            val logoRes = OperatorLogos.getOperatorLogo(punto.operatorInfo?.title)
             // Si el logo es claro (p. ej. PowerDot) usamos un fondo oscuro para que se lea.
             // Cuando hay foto real ignoramos esto: la foto se ve bien sobre cualquier fondo.
             val fondoOscuro = urlFotoSitio == null &&

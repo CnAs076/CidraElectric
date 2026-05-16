@@ -19,3 +19,6 @@ Thumbs.db
 # Cache de Kotlin y Navegación
 .kotlin/
 .navigation/
+
+# Claude Code
+.claude/
